@@ -1,0 +1,72 @@
+{
+  "class_counts": {
+    "Non-spoilers": 422989,
+    "Spoilers": 150924
+  },
+  "class_pct_of_valid_labels": {
+    "Non-spoilers": 73.7026,
+    "Spoilers": 26.2974
+  },
+  "duplicate_text": {
+    "raw_exact": {
+      "duplicated_text_groups": 429,
+      "repeated_rows_beyond_first": 528
+    },
+    "whitespace_normalized": {
+      "duplicated_text_groups": 456,
+      "repeated_rows_beyond_first": 556
+    }
+  },
+  "field_issues": {
+    "empty_text": 0,
+    "invalid_label": 0,
+    "invalid_movie_id": 0,
+    "invalid_text": 0,
+    "missing_label": 0,
+    "missing_movie_id": 0,
+    "missing_text": 0
+  },
+  "invalid_json_or_non_object": 0,
+  "raw_records": 573913,
+  "review_length_whitespace_word_quantiles": {
+    "max": 2675.0,
+    "median": 189.0,
+    "min": 1.0,
+    "p25": 131.0,
+    "p75": 321.0,
+    "p90": 533.0,
+    "p95": 695.0,
+    "p99": 960.0
+  },
+  "reviews_per_movie_quantiles": {
+    "max": 4845.0,
+    "median": 326.0,
+    "min": 2.0,
+    "p25": 165.0,
+    "p75": 529.0,
+    "p90": 712.0,
+    "p95": 728.0,
+    "p99": 744.29
+  },
+  "reviews_with_any_warning": 6954,
+  "reviews_with_any_warning_pct_of_valid_texts": 1.2117,
+  "spoiler_prevalence_pct_per_movie_quantiles": {
+    "max": 65.2232746955345,
+    "median": 24.3734335839599,
+    "min": 0.0,
+    "p25": 18.07292203110516,
+    "p75": 30.935308894164415,
+    "p90": 36.64587433102657,
+    "p95": 40.063380281690115,
+    "p99": 47.769280488879716
+  },
+  "valid_movie_ids": 1572,
+  "valid_nonempty_review_texts": 573913,
+  "warning_patterns": {
+    "contains spoilers": "\\bcontains?\\s+(?:major\\s+|minor\\s+|some\\s+)?spoilers?\\b",
+    "spoiler alert": "\\bspoilers?\\s+alerts?\\b",
+    "spoiler warning": "\\bspoilers?\\s+warnings?\\b",
+    "spoilers ahead": "\\bspoilers?\\s+ahead\\b",
+    "warning: spoilers": "\\bwarnings?\\s*[:!\\-\u2013\u2014]\\s*spoilers?\\b"
+  }
+}

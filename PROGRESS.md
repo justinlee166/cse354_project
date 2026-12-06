@@ -126,3 +126,19 @@ At the default cutoff DistilBERT scored 0.0250 higher spoiler F1 than TF-IDF (0.
 The main notebook at `notebooks/spoiler_police.ipynb` imports existing modules and reads the traditional and transformer validation summaries. It also loads Phase 3 training history, configuration, verification, figures, and row-level predictions when available. The executed final notebook and GitHub integration are Phase 5 deliverables. The Phase 3 source, documentation, and aggregate validation outputs are prepared for GitHub. The local checkpoint, data, embeddings, figures, and individual predictions are ignored by Git.
 
 The saved checkpoint reproduced all 4,999 validation probabilities exactly on the verification run, which took 57.1 seconds for inference. The validation labels, checkpoint selection, metrics, and cutoff also matched. All 12 tests passed. The Phase 3 version of the notebook ran end to end in a Jupyter kernel and loaded both figures and all local validation predictions.
+
+## Phases 4 and 5 final experiments
+
+- Evaluated the four saved models on all 4,997 test reviews across 164 movies. Verified the Phase 1 dataset checksum, the original train and validation manifests, no movie overlap, identical test IDs and labels, and the full-precision validation cutoffs. The majority uses its fixed non-spoiler rule.
+- At the validation-selected cutoffs, spoiler F1 was 0.5480 for DistilBERT, 0.5165 for TF-IDF, and 0.4909 for GloVe. The majority reference caught zero spoilers and achieved 73.66% accuracy. DistilBERT took about 44 seconds for test inference with the model already loaded on MPS. TF-IDF and GloVe took about 0.40 and 0.42 seconds on CPU with one compute thread.
+- With 1,000 paired movie-bootstrap draws at seed 354, the validation-selected F1 differences were 0.0314 [0.0187, 0.0459] for DistilBERT minus TF-IDF, 0.0571 [0.0434, 0.0730] for DistilBERT minus GloVe, and 0.0256 [0.0119, 0.0402] for TF-IDF minus GloVe. The intervals are unadjusted and specific to this design.
+- Warning removal affected 62 reviews (46 spoilers). All 4,935 unaffected inputs, scores, and classes stayed identical. At validation-selected cutoffs, affected-subset F1 dropped by 0.0812, 0.0120, and 0.0388 for TF-IDF, GloVe, and DistilBERT, respectively. The models flipped 8, 1, and 12 predictions to non-spoiler. No review became empty.
+- Of the test reviews, 2,337 were truncated (36.50% spoilers) and 2,660 fit (17.41% spoilers). At the selected cutoffs, precision, recall, and F1 were higher on the truncated subset for all three learned models. The comparison describes different subsets.
+- The local worksheet contains 46 unique cases. Shared errors and DistilBERT/TF-IDF disagreements were sampled alongside false positives, false negatives, and targeted examples. Preliminary inspection identified false positives prompted by a plot premise or details about the final scene. Cue-label contradictions are candidates for review. Human annotations are pending.
+- Published aggregate metrics, confusion matrices, PR curves, truncation and warning tables, and the executed main notebook. Kept the data, weights, embeddings, and row-level predictions and worksheet local.
+
+### Phase 6 remaining work
+
+Manually review the local worksheet, decide which cases the report can discuss, and turn the measured results into the course report. Rehearse the five-minute walkthrough using the executed notebook.
+
+Verification passed all 18 tests. An independent check matched test-manifest IDs and labels, reconstructed the confusion counts, spoiler F1, and average precision, and confirmed the frozen cutoffs. The full local notebook reproduced the saved prediction files byte-for-byte and matched all non-timing aggregates.

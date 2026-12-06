@@ -1,0 +1,9 @@
+selection_group,eligible_reviews,sampled
+all four models incorrect,190,8
+"DistilBERT correct, TF-IDF incorrect",559,8
+"TF-IDF correct, DistilBERT incorrect",384,8
+false positive from a trained model,2029,8
+false negative from a trained model,589,8
+targeted general plot summary,137,2
+targeted explicit warning cue,22,2
+targeted cue label mismatch for review,6,2

@@ -41,3 +41,27 @@ kaggle.json
 !/results/distilbert/training_history.csv
 !/results/distilbert/validation_metrics.csv
 !/results/distilbert/verification.json
+
+# Final report outputs. Row-level prediction and annotation files stay under local/.
+!/results/final/
+/results/final/*
+!/results/final/experiment.json
+!/results/final/verification.json
+!/results/final/dataset_overview.csv
+!/results/final/heldout_metrics.csv
+!/results/final/ablation_metrics.csv
+!/results/final/bootstrap_intervals.csv
+!/results/final/truncation_metrics.csv
+!/results/final/warning_cues.csv
+!/results/final/error_sample_groups.csv
+!/results/final/error_suggestions.csv
+!/results/final/performance.png
+!/results/final/confusion_matrices.png
+!/results/final/precision_recall.png
+!/results/final/warning_ablation.png
+!/results/eda/summary.json
+!/results/eda/class_distribution.png
+!/results/eda/review_lengths.png
+!/results/eda/reviews_per_movie.png
+!/results/eda/spoiler_prevalence.png
+!/results/eda/warning_phrases.png

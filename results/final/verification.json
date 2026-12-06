@@ -1,0 +1,21 @@
+{
+  "affected": {
+    "reviews": 62,
+    "spoiler_prevalence": 0.7419354838709677,
+    "spoilers": 46
+  },
+  "empty_after_removal": 0,
+  "error_sample_size": 46,
+  "human_review": "pending",
+  "identical_test_ids_and_labels": true,
+  "matching_prediction_checksums": true,
+  "no_movie_overlap": true,
+  "saved_classes_match_frozen_cutoffs": true,
+  "test_movies": 164,
+  "test_reviews_verified_per_model": 4997,
+  "unaffected": {
+    "reviews": 4935,
+    "spoiler_prevalence": 0.2573454913880446,
+    "spoilers": 1270
+  }
+}

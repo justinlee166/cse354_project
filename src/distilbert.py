@@ -66,8 +66,10 @@ def batch_indices(inputs, batch_size, seed=None):
     return groups
 
 
-def padded_batch(inputs, indices, pad_id, device):
-    width = math.ceil(max(len(inputs[index]) for index in indices) / 32) * 32
+def padded_batch(inputs, indices, pad_id, device, reference_inputs=None):
+    reference = inputs if reference_inputs is None else reference_inputs
+    max_length = max(max(len(inputs[index]), len(reference[index])) for index in indices)
+    width = math.ceil(max_length / 32) * 32
     ids = np.full((len(indices), width), pad_id, dtype=np.int64)
     mask = np.zeros_like(ids)
     for row, index in enumerate(indices):
@@ -103,16 +105,17 @@ def training_mode(model, trainable_blocks):
 
 
 @torch.inference_mode()
-def score(model, inputs, pad_id, batch_size, device, dtype):
+def score(model, inputs, pad_id, batch_size, device, dtype, reference_inputs=None):
     start = perf_counter()
     model.eval()
     scores = np.empty(len(inputs), dtype=np.float32)
-    for indices in batch_indices(inputs, batch_size):
+    reference = inputs if reference_inputs is None else reference_inputs
+    for indices in batch_indices(reference, batch_size):
         with torch.autocast(device.type, dtype=dtype, enabled=dtype != torch.float32):
-            logits = model(**padded_batch(inputs, indices, pad_id, device)).logits
+            logits = model(**padded_batch(inputs, indices, pad_id, device, reference)).logits
         scores[indices] = logits.float().softmax(dim=1)[:, 1].cpu().numpy()
     if not np.isfinite(scores).all():
-        raise ValueError("Validation produced nonfinite probabilities.")
+        raise ValueError("Inference produced nonfinite probabilities.")
     return scores, perf_counter() - start
 
 

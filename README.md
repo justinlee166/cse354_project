@@ -1,6 +1,8 @@
 # Spoiler Police
 
-Spoiler Police is a CSE 354 Natural Language Processing project. We compare spoiler detection in IMDb reviews when the evaluation movies are absent from training. The planned systems are word unigram/bigram TF-IDF with logistic regression, averaged GloVe embeddings with logistic regression, and fine-tuned DistilBERT. Phase 1 builds their shared dataset.
+Spoiler Police is a CSE 354 Natural Language Processing project. We compare spoiler detection in IMDb reviews when the evaluation movies are absent from training. The systems are word unigram/bigram TF-IDF with logistic regression, averaged GloVe embeddings with logistic regression, and partially fine-tuned DistilBERT. A fixed majority-class classifier provides a reference.
+
+Open the [executed project notebook](notebooks/spoiler_police.ipynb) for the five-minute walkthrough and the [report-ready results](results/final/) for aggregate figures and tables.
 
 ## Phase 1 from a fresh checkout
 
@@ -121,4 +123,51 @@ The recorded run fine-tunes the final transformer block and the classification h
 
 Under `results/distilbert/`, the notebook reads `experiment.json`, `training_history.csv`, `validation_metrics.csv`, and `verification.json`. The same directory holds local review-ID keyed `validation_predictions.csv`, `training_history.png`, and `validation_confusion_matrices.png`. The selected weights are saved locally at `checkpoints/distilbert/best.safetensors`. The aggregate JSON and CSV files are part of the GitHub submission. Regenerate the local artifacts from the commands above when starting from a fresh clone.
 
-The main notebook is [notebooks/spoiler_police.ipynb](notebooks/spoiler_police.ipynb). Install its kernel and execution dependencies with `python -m pip install -r requirements-notebook.txt`. It can read the committed aggregate results from a fresh clone. Phase 5 will add the executed notebook, error analysis, and results from the locked Phase 4 experiments.
+The main notebook is [notebooks/spoiler_police.ipynb](notebooks/spoiler_police.ipynb). Install its kernel and execution dependencies with `python -m pip install -r requirements-notebook.txt`. It can read the committed aggregate results from a fresh clone. The executed notebook now includes the verification, error analysis, and held-out results described below.
+
+## Final held-out evaluation
+
+The test split has 4,997 reviews from 164 movies absent from training and validation. Every model uses the frozen Phase 1 review IDs, labels, and 256-token shared prefix. The final evaluator loads the existing models and full-precision validation cutoffs. DistilBERT’s one-epoch partial fine-tuning updated the final transformer block and classification head. Training choices were made on validation. The majority baseline classifies every review as non-spoiler.
+
+| Model | Cutoff | Accuracy | Spoiler precision | Spoiler recall | Spoiler F1 | Macro F1 | AP |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Majority | 0.5000 fixed | 0.7366 | 0.0000 | 0.0000 | 0.0000 | 0.4242 | 0.2634 |
+| TF-IDF + LR | 0.5000 default | 0.6718 | 0.4212 | 0.6581 | 0.5136 | 0.6330 | 0.4952 |
+| TF-IDF + LR | 0.4941 selected | 0.6632 | 0.4152 | 0.6831 | 0.5165 | 0.6291 | 0.4952 |
+| GloVe + LR | 0.5000 default | 0.6400 | 0.3927 | 0.6717 | 0.4957 | 0.6079 | 0.4328 |
+| GloVe + LR | 0.4550 selected | 0.5862 | 0.3631 | 0.7576 | 0.4909 | 0.5711 | 0.4328 |
+| DistilBERT | 0.5000 default | 0.6974 | 0.4516 | 0.6945 | 0.5473 | 0.6600 | 0.5853 |
+| DistilBERT | 0.5008 selected | 0.6982 | 0.4525 | 0.6945 | **0.5480** | 0.6607 | 0.5853 |
+
+DistilBERT led spoiler F1 and AP. At validation-selected cutoffs, the paired difference in F1 between DistilBERT and TF-IDF was 0.0314, with an unadjusted 95% movie-bootstrap interval of [0.0187, 0.0459]. All pairs use the same 1,000 resampled movie sets at seed 354. The intervals describe this benchmark and training run.
+
+Case-insensitive warning removal covers the original five positive patterns and the negative cues `no spoilers`, `non-spoiler`, and `spoiler-free`. It preserves all non-matching review content and the labels. Of the 4,997 test reviews, 62 changed (46 spoilers). There were no empty reviews after removal. An empty review would use an empty TF-IDF input, the zero GloVe average, or the DistilBERT special-token pair. On the affected subset, spoiler F1 fell from 0.8367 to 0.7556 for TF-IDF, 0.8283 to 0.8163 for GloVe, and 0.8598 to 0.8211 for DistilBERT. Aggregate changes were smaller. The affected subset is small, spoiler-heavy, and contains a mix of positive and negative cues.
+
+The truncated subset has a 36.50% spoiler rate, compared with 17.41% in the subset that fits the token budget. The truncation table is descriptive. Original labels apply to the full review, and error worksheet tags are automated suggestions for 46 sampled cases. Treat cue-label contradictions as candidates for review.
+
+### Reproduce and inspect
+
+**Standard notebook mode** uses the committed aggregate JSON, CSV, and figures. After cloning and activating the Python 3.12 environment, run:
+
+```bash
+python -m pip install -r requirements.txt -r requirements-notebook.txt
+jupyter execute --timeout=60 --inplace notebooks/spoiler_police.ipynb
+```
+
+**Full local reproduction** requires the frozen Parquet file, saved Phase 2 models and validation artifacts, GloVe text file, and saved Phase 3 checkpoint from the earlier instructions. On the project machine, reuse the existing local artifacts. For a fresh checkout, use the Phase 1 acquisition commands and the pinned Phase 2 and 3 training commands to recreate these files. Hardware-dependent reruns can change trained weights and scores. The final evaluation checks the model, dataset, and threshold provenance recorded alongside the local artifacts. Run on the recorded Apple M4 setup with:
+
+```bash
+python -m src.final_eval --device mps
+python -m src.final_report
+python -m pytest -q
+```
+
+To rerun inference from the notebook, start Jupyter with `SPOILER_NOTEBOOK_MODE=full SPOILER_DEVICE=mps` and run all cells. For a headless run:
+
+```bash
+SPOILER_NOTEBOOK_MODE=full SPOILER_DEVICE=mps jupyter execute --timeout=300 notebooks/spoiler_police.ipynb
+```
+
+Full mode keeps its files under `results/final/local/notebook_reproduction/`. The default CLI stores paired scores, the frozen test manifest, and the error worksheet under `results/final/local/`. This directory is ignored by Git. Annotate the `human_category` and `human_notes` fields in `error_worksheet.csv` and update `annotation_status` after reviewing a case. The report command preserves annotations for matching review IDs. The notebook saves aggregate outputs only.
+
+[Dataset paper](https://arxiv.org/abs/2212.06034) · [GloVe paper](https://aclanthology.org/D14-1162/) · [DistilBERT paper](https://arxiv.org/abs/1910.01108)
