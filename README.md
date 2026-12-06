@@ -1,0 +1,124 @@
+# Spoiler Police
+
+Spoiler Police is a CSE 354 Natural Language Processing project. We compare spoiler detection in IMDb reviews when the evaluation movies are absent from training. The planned systems are word unigram/bigram TF-IDF with logistic regression, averaged GloVe embeddings with logistic regression, and fine-tuned DistilBERT. Phase 1 builds their shared dataset.
+
+## Phase 1 from a fresh checkout
+
+The commands use Python 3.12 and were verified on macOS. Allow at least 3 GB of disk space for the archive, source file, environment, and both processed datasets. Run from the repository root.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+mkdir -p data/raw
+curl -fL --retry 2 \
+  https://www.kaggle.com/api/v1/datasets/download/rmisra/imdb-spoiler-dataset \
+  -o data/raw/imdb-spoiler-dataset.zip
+unzip -o data/raw/imdb-spoiler-dataset.zip IMDB_reviews.json -d data/raw
+shasum -a 256 data/raw/IMDB_reviews.json
+```
+
+The public download worked without Kaggle credentials. If it requires authentication or returns an HTML sign-in page, download the archive from the [Kaggle dataset page](https://www.kaggle.com/datasets/rmisra/imdb-spoiler-dataset) and extract `IMDB_reviews.json` into `data/raw/`. The review file used here has SHA-256 `895a08ea19472525538f1df6d38500351075f05a6de8849f6c21825b96437ad7`. The source is JSON Lines with `movie_id` and `review_text` strings and an `is_spoiler` Boolean. The separate movie details file is optional. See [Misra's dataset paper](https://arxiv.org/abs/2212.06034) for provenance.
+
+```bash
+python -m src.preprocess
+python -m src.eda
+
+# Full and 50,000-review datasets use the same movie assignments.
+python -m src.split_data --seed 354
+python -m src.split_data --seed 354 --sample-size 50000 \
+  --output data/processed/model_ready_50k.parquet
+
+python -m src.verify --seed 354
+python -m src.verify --seed 354 --sample-size 50000 \
+  --dataset data/processed/model_ready_50k.parquet
+python -m pytest -q
+```
+
+Use `--help` on each module for alternate paths. If offline after acquisition, supply a local copy of the [pinned tokenizer JSON](https://huggingface.co/distilbert/distilbert-base-uncased/blob/12040accade4e8a0f71eabdb258fecc2e7e948be/tokenizer.json) via `--tokenizer-json` on the preprocessing and verification commands. Only the tokenizer is needed in Phase 1.
+
+## Data decisions
+
+- Cleaning rejects malformed records, invalid IMDb movie IDs, missing or empty text, and nonbinary labels. Boolean and integer 0/1 labels are accepted. The cleaning report records one removal reason per row in validation order. The raw EDA counts field issues independently.
+- The pipeline matches duplicate reviews after collapsing whitespace. If all labels agree, it retains the first source row globally. If labels disagree, it drops every row in that text group. The SHA-256 of normalized text is the stable `review_id` and can be reconstructed independently of the seed and sampling.
+- `original_text` preserves the source text. `model_text` collapses whitespace and uses offsets from the pinned DistilBERT tokenizer to keep the longest whole-word or punctuation prefix at the cutoff. The budget allows for two special tokens within 256 total. Case, punctuation, negation, and warning phrases present in the retained prefix stay in the shared text.
+- A seeded search tries 512 orders of groups and scores how closely the resulting total and per-class review shares match 80% train, 10% validation, and 10% test. Each movie has a single split. Movies sharing an identical `model_text` are linked into the same group so truncation cannot create exact input overlap across splits.
+- Smaller datasets sample reviews without replacement within the already assigned split and class groups. Quotas preserve review shares and label balance as far as integer counts allow. At least one review is selected per split. Movie coverage can decrease with sampling. The source checksum, Python dependencies, tokenizer revision, seed, sample size, and saved row IDs make selection reproducible.
+
+## Outputs and use
+
+| Path | Contents |
+|---|---|
+| `src/preprocess.py` and `src/model_text.py` | Cleaning, stable IDs, and common model inputs |
+| `src/split_data.py` | Movie grouping, seeded splitting, and sampling |
+| `src/eda.py` | Raw review statistics, CSV tables, and plots |
+| `src/verify.py` and `tests/` | Dataset verification and regression tests |
+| `data/processed/clean_reviews.parquet` | Cleaned reviews with common text and no split column yet |
+| `data/processed/model_ready{,_50k}.parquet` | Saved datasets with `review_id`, `movie_id`, `label`, `original_text`, `model_text`, and `split` |
+| `data/processed/*.json` | Cleaning, split and sampling, truncation, and verification reports |
+| `results/eda/` | Summary JSON, four CSV tables, and five PNG figures |
+| `notebooks/` | Space for later exploratory notebooks |
+
+Use the same saved dataset for all three models. Read `model_text` as the only feature source and `label` as the target. The remaining columns support identity, analysis, and partitioning. Fit all learned preprocessing and model parameters on the training split, tune on validation, and use test only for the final locked evaluation. The raw warning counts use case-insensitive phrase matches as heuristics for Phase 4. See [PROGRESS.md](PROGRESS.md) for the recorded run and [PROJECT_PLAN.md](PROJECT_PLAN.md) for later phases.
+
+## Phase 2 traditional baselines
+
+Use the existing `data/processed/model_ready_50k.parquet` from Phase 1 and the same Python environment. The run used the 100-dimensional, uncased vectors from the Stanford GloVe 6B release trained on Wikipedia 2014 and Gigaword 5. The download below uses the Stanford NLP repository on Hugging Face at a fixed revision. [Stanford GloVe release](https://github.com/stanfordnlp/GloVe) · [GloVe paper](https://aclanthology.org/D14-1162/)
+
+```bash
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+mkdir -p data/raw
+curl -fL --retry 2 \
+  https://huggingface.co/stanfordnlp/glove/resolve/1db2080b2d94def6e5b0386a523102f9d8849e9d/glove.6B.zip \
+  -o data/raw/glove.6B.zip
+unzip -jo data/raw/glove.6B.zip glove.6B.100d.txt -d data/raw
+shasum -a 256 data/raw/glove.6B.100d.txt data/processed/model_ready_50k.parquet
+```
+
+The GloVe text file SHA-256 is `be4367dd257eb945217234f16307c5c74236b648a222cc0b4ffd0dda6a3350b6`. The recorded dataset SHA-256 is `5e3d9f299efd762b67017c7507b386ce36fd9a6cd3f99e68231515c08795c58a`. Byte checksums identify the exact files used for the recorded run. Each experiment also records ordered review-ID and label hashes for train and validation.
+
+```bash
+# Train all three baselines.
+python -m src.traditional train --model all
+
+# Run a single baseline when iterating.
+# python -m src.traditional train --model majority
+# python -m src.traditional train --model tfidf
+# python -m src.traditional train --model glove
+
+# Reload the models, score validation, and verify the saved results.
+python -m src.traditional evaluate --model all
+python -m pytest -q
+```
+
+The 40,004 training rows and 4,999 validation rows come directly from the frozen file. The 4,997 test rows remain reserved for Phase 4. Training and validation use `model_text` as the sole text input. Use `--output` to reproduce into a different directory and `--glove` for a different local copy of the same embedding file.
+
+Both logistic-regression searches use L2-regularized LBFGS at seed 354. TF-IDF fits its vocabulary and IDF once on train using unigrams and bigrams, a 50,000-feature cap, minimum document frequency 2, and sublinear term frequency. Each feature representation tries six configurations using C of 0.1, 1, or 10 and either unweighted or balanced training classes. The winner maximizes spoiler F1 at 0.5 on validation, with ties resolved by the first grid configuration in the saved search order.
+
+After configuration selection, each model sweeps thresholds on validation, predicts spoiler when probability is at least the threshold, and saves the F1-maximizing cutoff. Ties favor a cutoff closest to 0.5, then the larger cutoff. The threshold-adjusted validation scores were optimized on the same validation set. Results at the frozen settings will be measured on test in Phase 4. The majority reference predicts the training majority at 0.5. Its all-zero scores also admit a threshold of zero that predicts spoiler for every review, which appears in the threshold-sweep row as a diagnostic. Average precision summarizes the precision-recall curve from the probabilities and stays constant across threshold rows. [scikit-learn metrics documentation](https://scikit-learn.org/1.7/modules/model_evaluation.html)
+
+GloVe tokenization lowercases words and normalizes curly apostrophes. It retains standalone negations such as `not` and splits negative contractions into a base word and `n't`. The mean includes repeated occurrences of recognized tokens. Unrecognized words are skipped, and reviews with no recognized words get a zero vector. Coverage reports count unique token types as well as token occurrences for each split. Averaging static embeddings keeps semantic associations. The mean discards order and negation scope. For example, “good, not great” and “great, not good” yield the same mean, even though the meaning differs. Word bigrams in the TF-IDF baseline retain some local ordering.
+
+Each model directory under `results/traditional/` contains the fitted `model.joblib`, validation predictions keyed by review ID, metrics CSV, confusion matrices, and `experiment.json` with timings and the selected cutoff. Both LR directories also contain all six search results. The TF-IDF directory contains the 20 strongest coefficients in each direction. The GloVe directory records the feature-generation configuration, the embedding checksum, and coverage. To use the GloVe classifier after reloading, generate review vectors with `src.glove_features` and the recorded source embeddings. The `evaluate` command demonstrates reload for all models. Training times distinguish the selected fit from feature generation and search. Inference includes feature generation on the entire validation batch and uses one compute thread. GloVe embedding load is timed separately.
+
+The recorded Apple M4 run emitted NumPy Accelerate `matmul` warnings. The fitted coefficients and validation scores were finite, an independent calculation reproduced GloVe inference, and a second training run with the OpenBLAS build of the same NumPy version matched the validation confusion counts and F1. [NumPy M4 issue](https://github.com/numpy/numpy/issues/28687)
+
+## Phase 3 DistilBERT
+
+Phase 3 uses the existing Phase 1 Parquet dataset and the same train and validation manifest as the traditional baselines. It uses the original pretrained DistilBERT weights and the tokenizer revision already pinned for Phase 1. Batches group similar lengths to reduce padding. The script rejects overlength inputs so it can use the saved review text without a second truncation. [DistilBERT model card](https://huggingface.co/distilbert/distilbert-base-uncased)
+
+```bash
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m src.distilbert train --device mps --precision bfloat16
+python -m src.distilbert verify --device mps
+python -m pytest -q
+```
+
+The recorded run fine-tunes the final transformer block and the classification head in one pass through all training reviews. It uses batch size 32, AdamW with a peak learning rate of 3e-5, training-class-weighted cross entropy, and seed 354. It checks validation halfway through and at the end of the epoch. The best spoiler F1 at 0.5 selects the checkpoint, with the earliest step breaking ties. The chosen checkpoint then gets a separate F1-maximizing cutoff on validation. Test evaluation is scheduled for Phase 4. Use `--device auto` for automatic device selection or `--device cpu` for a slower CPU run. Omit `--precision bfloat16` to train in FP32. Hardware or precision changes can affect the reproduced scores.
+
+Under `results/distilbert/`, the notebook reads `experiment.json`, `training_history.csv`, `validation_metrics.csv`, and `verification.json`. The same directory holds local review-ID keyed `validation_predictions.csv`, `training_history.png`, and `validation_confusion_matrices.png`. The selected weights are saved locally at `checkpoints/distilbert/best.safetensors`. The aggregate JSON and CSV files are part of the GitHub submission. Regenerate the local artifacts from the commands above when starting from a fresh clone.
+
+The main notebook is [notebooks/spoiler_police.ipynb](notebooks/spoiler_police.ipynb). Install its kernel and execution dependencies with `python -m pip install -r requirements-notebook.txt`. It can read the committed aggregate results from a fresh clone. Phase 5 will add the executed notebook, error analysis, and results from the locked Phase 4 experiments.

@@ -1,0 +1,36 @@
+{
+  "checkpoint_selection_metric": "validation spoiler F1 at 0.5, earliest step breaks ties",
+  "checkpoint_sha256": "3be40340901933265a08189ef3aa122aed5ed652d39a5649465a8fc69af6de6d",
+  "dataset_sha256": "5e3d9f299efd762b67017c7507b386ce36fd9a6cd3f99e68231515c08795c58a",
+  "device": "mps",
+  "gradient_clip": 1.0,
+  "loss": "train-class-balanced cross entropy",
+  "lr_schedule": "Linear warmup over first 10% of steps, then linear decay",
+  "max_tokens_including_special_tokens": 256,
+  "model": "distilbert/distilbert-base-uncased",
+  "optimizer": "AdamW",
+  "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+  "seed": 354,
+  "selected_checkpoint_step": 1251,
+  "selected_threshold": 0.50079345703125,
+  "split_sizes": {
+    "test": 4997,
+    "train": 40004,
+    "validation": 4999
+  },
+  "tokenization_seconds": 1.963238165997609,
+  "torch_version": "2.9.1",
+  "total_parameters": 66955010,
+  "train_id_label_sha256": "5f8a5d63473f80fb3d0ce9494a97c927dde753d3d81633447920b007bc23f8c8",
+  "trainable_parameters": 7680002,
+  "training_and_selection_seconds": 650.2593955830016,
+  "training_config": {
+    "batch_size": 32,
+    "epochs": 1,
+    "learning_rate": 3e-05,
+    "precision": "bfloat16",
+    "trainable_blocks": 1
+  },
+  "validation_id_label_sha256": "13839a4705cc73fd962c60bf42388016642a4fe1c2c19187b4484cff5feb1b82",
+  "weight_decay": 0.01
+}

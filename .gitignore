@@ -1,0 +1,43 @@
+# Local Python environment and caches
+.venv/
+venv/
+.env
+.env.*
+.python-version
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+.kaggle/
+kaggle.json
+
+# Downloaded data, generated reports, and model artifacts
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/results/*
+!/results/eda/
+/results/eda/*
+!/results/eda/.gitkeep
+/checkpoints/
+/models/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+!/results/traditional/
+/results/traditional/*
+!/results/traditional/.gitkeep
+*.joblib
+!/results/traditional/validation_metrics.csv
+
+# Publish aggregate validation artifacts. Keep row-level outputs local.
+!/results/distilbert/
+/results/distilbert/*
+!/results/distilbert/experiment.json
+!/results/distilbert/training_history.csv
+!/results/distilbert/validation_metrics.csv
+!/results/distilbert/verification.json

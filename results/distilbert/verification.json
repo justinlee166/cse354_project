@@ -1,0 +1,18 @@
+{
+  "checkpoint_reloaded": true,
+  "checkpoint_selection_verified": true,
+  "dataset_sha256": "5e3d9f299efd762b67017c7507b386ce36fd9a6cd3f99e68231515c08795c58a",
+  "max_probability_difference": 0.0,
+  "metrics_and_threshold_reproduced": true,
+  "predictions_reproduced": true,
+  "split_sizes": {
+    "test": 4997,
+    "train": 40004,
+    "validation": 4999
+  },
+  "train_id_label_sha256": "5f8a5d63473f80fb3d0ce9494a97c927dde753d3d81633447920b007bc23f8c8",
+  "validation_id_label_sha256": "13839a4705cc73fd962c60bf42388016642a4fe1c2c19187b4484cff5feb1b82",
+  "validation_inference_seconds": 57.10481708299994,
+  "validation_reviews_verified": 4999,
+  "verification_device": "mps"
+}
