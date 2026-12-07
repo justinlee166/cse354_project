@@ -1,152 +1,10 @@
 # Spoiler Police
 
-CSE 354 Natural Language Processing: detecting spoilers in reviews of movies
-excluded from training. The current completed Google Colab experiment compares
-averaged 50-dimensional GloVe + logistic regression with fully fine-tuned
-DistilBERT on the same 6,000 training, 1,000 validation, and 1,000 test reviews.
+CSE 354 Natural Language Processing. How well can classifiers detect spoilers in reviews of movies they have never seen during training?
 
-## Files for grading and presentation preparation
+The proposed December 11 submission centers on the frozen **50,000-review benchmark**. Start with the [executed walkthrough notebook](notebooks/spoiler_police.ipynb), the [five-minute TA script](WALKTHROUGH.md), and the [report outline](REPORT_OUTLINE.md). The movie-disjoint splits contain 40,004 training, 4,999 validation, and 4,997 test reviews. The primary experiment compares majority, TF-IDF, 100d GloVe, and one epoch of partial DistilBERT fine-tuning. The [held-out results and figures](results/final/) are the source for the main report.
 
-| Path | Contents |
-|---|---|
-| [notebooks/spoiler_police_colab.ipynb](notebooks/spoiler_police_colab.ipynb) | Standalone training and evaluation notebook for the current Colab run |
-| [results/colab/](results/colab/) | Current run's exported CSVs, figures, configuration, and verification evidence |
-| [results/colab/manual_error_analysis.csv](results/colab/manual_error_analysis.csv) | Human-reviewed worksheet: 40 model/error rows covering 39 unique reviews |
-| [results/colab/error_category_counts.csv](results/colab/error_category_counts.csv) | Counts of the human categories across the sampled worksheet rows |
-| [results/colab/test_metrics.csv](results/colab/test_metrics.csv) | Original and warning-removed test precision, recall, and F1, overall and on changed inputs |
-| [results/colab/validation_metrics.csv](results/colab/validation_metrics.csv) | Validation-selected thresholds and validation scores |
-| [results/colab/split_summary.csv](results/colab/split_summary.csv) | Split sizes, movie counts, spoiler rates, and truncation counts |
-| [results/colab/experiment.json](results/colab/experiment.json) | Actual run settings, timings, hardware, package versions, and source checksums |
-| [results/colab/verification.json](results/colab/verification.json) | Independently recomputed metrics, overlap checks, annotation checks, and file hashes |
-| [results/colab/confusion_matrices.png](results/colab/confusion_matrices.png) | Exported confusion matrices |
-| [results/colab/cue_removal_f1.png](results/colab/cue_removal_f1.png) | Exported warning-removal comparison |
-| [scripts/verify_colab_results.py](scripts/verify_colab_results.py) | Recheck the full saved export without retraining |
-| [tests/test_colab_notebook.py](tests/test_colab_notebook.py) | Notebook logic and download fallback checks |
-| [src/](src/) and [notebooks/spoiler_police.ipynb](notebooks/spoiler_police.ipynb) | Earlier modular implementation and its notebook; a separate experiment |
-
-The current notebook was run by the project owner in Colab. The repository copy
-is the runnable source notebook, with empty outputs. The downloaded results
-folder did not include an executed `.ipynb`; this repository does not claim that
-its Colab notebook contains the original run's cell outputs. To include those,
-download the executed notebook from Colab and replace
-`notebooks/spoiler_police_colab.ipynb` before committing. Keep the saved CSVs as
-the evidence for the completed run. The report and presentation are prepared
-separately by the project team.
-
-## Current experiment and measured results
-
-Movies are split before sampling. Both models use the same original-text prefix
-within 128 DistilBERT tokens including special tokens. Cleaning collapses
-whitespace for duplicate detection, keeps one consistent duplicate, and removes
-conflicting duplicate groups. The export records 573,272 cleaned reviews after
-641 duplicate/conflicting rows were removed. Metadata is used for grouping and
-analysis, not as model features.
-
-GloVe uses averaged 50-dimensional static embeddings and logistic regression
-with C=1, max_iter=1000, and no class weighting. DistilBERT fine-tunes all layers
-for one epoch, batch size 16, learning rate 2e-5, on a Tesla T4 with mixed
-precision. The seed is 354. Spoiler F1 on validation selects each model's
-threshold; the models and thresholds stay fixed during test evaluation and
-warning removal.
-
-| Model | Validation threshold | Test precision | Test recall | Test spoiler F1 |
-|---|---:|---:|---:|---:|
-| GloVe + LR | 0.171533 | 0.2947 | 0.9270 | 0.4472 |
-| DistilBERT | 0.244138 | 0.3467 | 0.6642 | 0.4556 |
-
-The test set contains 1,000 reviews from 185 movies, including 274 spoilers.
-DistilBERT has slightly higher F1 and fewer false positives (343 versus 608);
-GloVe catches more spoilers (254 versus 182). This run has no confidence
-intervals or repeated-seed analysis, so the small F1 gap is descriptive.
-
-Warning removal changes 9 test inputs. Both models' scores change on those
-inputs, but no predicted classes change; overall and affected-subset F1 stay
-unchanged. This small affected subset does not establish that the models are
-independent of warning cues.
-
-Of the 1,000 test reviews, 887 are truncated. Full-review labels may describe
-spoilers absent from the visible prefix. Human review tagged 8 worksheet rows
-as possibly missing spoilers through truncation, 10 as ambiguous/potentially
-incorrect labels, and 6 as spoiler-free character or ending discussion. These
-are sampled error-row counts, not population estimates or corrected test labels.
-One review occurs under both models, explaining 40 rows versus 39 unique reviews.
-Original labels and metric files are preserved.
-
-## Run the current notebook
-
-Open `notebooks/spoiler_police_colab.ipynb` in Google Colab, select
-**Runtime > Change runtime type > T4 GPU**, and run all cells. The notebook
-installs its dependencies, downloads the IMDb dataset and GloVe vectors,
-trains both models, evaluates the frozen settings, and exports a results ZIP.
-It attempts Hugging Face for GloVe before falling back to Stanford; manual
-upload instructions are provided if both downloads fail. Downloads need
-several GB of disk space. Hardware and library versions can affect reruns.
-The notebook references the original proposal filename, which is not present
-in this checkout; its experimental settings are documented here and in the notebook.
-
-The notebook writes to `spoiler_police_colab/results/` in its runtime. To reuse
-the human-reviewed annotations when rerunning the worksheet cell with matching
-cases, first copy `results/colab/manual_error_analysis.csv` to that runtime's
-`spoiler_police_colab/results/manual_error_analysis.csv`. Download the new ZIP
-before ending the Colab session. Compare reruns separately before replacing
-published results.
-
-The exact observed versions are in `results/colab/experiment.json`. The root
-`requirements.txt` and `requirements-notebook.txt` belong to the earlier local
-pipeline; the standalone Colab notebook uses its own installation cell.
-
-## Local export and verification
-
-The complete downloaded export was copied into `results/colab/local/` on the
-project machine. It contains the review manifest, paired test predictions,
-GloVe vectors/classifier, DistilBERT weights/tokenizer, and original result files.
-This folder is ignored by Git, as are raw datasets and model weights. The
-268 MB transformer checkpoint exceeds GitHub's normal single-file limit.
-A fresh clone contains the published evidence above; rerun Colab to regenerate
-the full export, or unpack an existing export into `results/colab/local/`.
-
-From the repository root, full export verification uses only the Python standard library:
-
-```powershell
-python scripts/verify_colab_results.py
-```
-
-It checks the manifest checksum; split sizes and summaries; disjoint movies,
-review IDs, normalized reviews and model inputs; test text/labels; saved scores
-and predictions; all exported test metrics; and the completed human annotations.
-It regenerates `verification.json` and `error_category_counts.csv` without
-training or inference. Notebook logic tests can be run in the existing test
-environment with:
-
-```powershell
-py -3.11 -m pytest -q tests/test_colab_notebook.py
-```
-
-## Commit and push manually
-
-Run these commands from the repository root after reviewing the changes:
-
-```powershell
-git status --short
-git diff --stat
-git add README.md PROGRESS.md PROJECT_PLAN.md .gitignore notebooks/spoiler_police_colab.ipynb tests/test_colab_notebook.py scripts/verify_colab_results.py results/colab
-git diff --cached --stat
-git commit -m "Add completed Colab results and human-reviewed error analysis"
-git push
-```
-
-Git will exclude `results/colab/local/` automatically. Existing tracked source
-and the earlier notebook remain available in GitHub. No commit or push was
-performed during preparation.
-
-## Earlier experiment archive
-
-The remaining instructions and metrics describe the earlier 50,000-review,
-256-token experiment with TF-IDF, 100-dimensional GloVe, and partial DistilBERT
-fine-tuning. They are retained for the existing modules and executed notebook.
-**Do not mix these scores, timings, bootstrap intervals, or 46-case worksheet
-with the current Colab run above.** References to pending phases below describe
-the historical workflow rather than current Colab status.
+Hou Wai Yip contributed a separate [supplemental Colab experiment](#supplemental-colab-experiment). The Colab artifacts support a separate benchmark with its own data split and model settings.
 
 ## Phase 1 from a fresh checkout
 
@@ -204,7 +62,7 @@ Use `--help` on each module for alternate paths. If offline after acquisition, s
 | `data/processed/model_ready{,_50k}.parquet` | Saved datasets with `review_id`, `movie_id`, `label`, `original_text`, `model_text`, and `split` |
 | `data/processed/*.json` | Cleaning, split and sampling, truncation, and verification reports |
 | `results/eda/` | Summary JSON, four CSV tables, and five PNG figures |
-| `notebooks/` | Space for later exploratory notebooks |
+| `notebooks/` | Primary executed walkthrough and supplemental Colab notebook |
 
 Use the same saved dataset for all three models. Read `model_text` as the only feature source and `label` as the target. The remaining columns support identity, analysis, and partitioning. Fit all learned preprocessing and model parameters on the training split, tune on validation, and use test only for the final locked evaluation. The raw warning counts use case-insensitive phrase matches as heuristics for Phase 4. See [PROGRESS.md](PROGRESS.md) for the recorded run and [PROJECT_PLAN.md](PROJECT_PLAN.md) for later phases.
 
@@ -239,11 +97,11 @@ python -m src.traditional evaluate --model all
 python -m pytest -q
 ```
 
-The 40,004 training rows and 4,999 validation rows come directly from the frozen file. The 4,997 test rows remain reserved for Phase 4. Training and validation use `model_text` as the sole text input. Use `--output` to reproduce into a different directory and `--glove` for a different local copy of the same embedding file.
+The 40,004 training rows and 4,999 validation rows come directly from the frozen file. Phase 4 evaluates the 4,997 test rows after selection. Training and validation use `model_text` as the sole text input. Use `--output` to reproduce into a different directory and `--glove` for a different local copy of the same embedding file.
 
 Both logistic-regression searches use L2-regularized LBFGS at seed 354. TF-IDF fits its vocabulary and IDF once on train using unigrams and bigrams, a 50,000-feature cap, minimum document frequency 2, and sublinear term frequency. Each feature representation tries six configurations using C of 0.1, 1, or 10 and either unweighted or balanced training classes. The winner maximizes spoiler F1 at 0.5 on validation, with ties resolved by the first grid configuration in the saved search order.
 
-After configuration selection, each model sweeps thresholds on validation, predicts spoiler when probability is at least the threshold, and saves the F1-maximizing cutoff. Ties favor a cutoff closest to 0.5, then the larger cutoff. The threshold-adjusted validation scores were optimized on the same validation set. Results at the frozen settings will be measured on test in Phase 4. The majority reference predicts the training majority at 0.5. Its all-zero scores also admit a threshold of zero that predicts spoiler for every review, which appears in the threshold-sweep row as a diagnostic. Average precision summarizes the precision-recall curve from the probabilities and stays constant across threshold rows. [scikit-learn metrics documentation](https://scikit-learn.org/1.7/modules/model_evaluation.html)
+After configuration selection, each model sweeps thresholds on validation, predicts spoiler when probability is at least the threshold, and saves the F1-maximizing cutoff. Ties favor a cutoff closest to 0.5, then the larger cutoff. The threshold-adjusted validation scores were optimized on the same validation set. Phase 4 evaluates the frozen settings on test. The majority reference predicts the training majority at 0.5. Its all-zero scores also admit a threshold of zero that predicts spoiler for every review, which appears in the threshold-sweep row as a diagnostic. Average precision summarizes the precision-recall curve from the probabilities and stays constant across threshold rows. [scikit-learn metrics documentation](https://scikit-learn.org/1.7/modules/model_evaluation.html)
 
 GloVe tokenization lowercases words and normalizes curly apostrophes. It retains standalone negations such as `not` and splits negative contractions into a base word and `n't`. The mean includes repeated occurrences of recognized tokens. Unrecognized words are skipped, and reviews with no recognized words get a zero vector. Coverage reports count unique token types as well as token occurrences for each split. Averaging static embeddings keeps semantic associations. The mean discards order and negation scope. For example, “good, not great” and “great, not good” yield the same mean, even though the meaning differs. Word bigrams in the TF-IDF baseline retain some local ordering.
 
@@ -263,7 +121,7 @@ python -m src.distilbert verify --device mps
 python -m pytest -q
 ```
 
-The recorded run fine-tunes the final transformer block and the classification head in one pass through all training reviews. It uses batch size 32, AdamW with a peak learning rate of 3e-5, training-class-weighted cross entropy, and seed 354. It checks validation halfway through and at the end of the epoch. The best spoiler F1 at 0.5 selects the checkpoint, with the earliest step breaking ties. The chosen checkpoint then gets a separate F1-maximizing cutoff on validation. Test evaluation is scheduled for Phase 4. Use `--device auto` for automatic device selection or `--device cpu` for a slower CPU run. Omit `--precision bfloat16` to train in FP32. Hardware or precision changes can affect the reproduced scores.
+The recorded run fine-tunes the final transformer block and the classification head in one pass through all training reviews. It uses batch size 32, AdamW with a peak learning rate of 3e-5, training-class-weighted cross entropy, and seed 354. It checks validation halfway through and at the end of the epoch. The best spoiler F1 at 0.5 selects the checkpoint, with the earliest step breaking ties. The chosen checkpoint then gets a separate F1-maximizing cutoff on validation. Phase 4 evaluates the selected checkpoint on test. Use `--device auto` for automatic device selection or `--device cpu` for a slower CPU run. Omit `--precision bfloat16` to train in FP32. Hardware or precision changes can affect the reproduced scores.
 
 Under `results/distilbert/`, the notebook reads `experiment.json`, `training_history.csv`, `validation_metrics.csv`, and `verification.json`. The same directory holds local review-ID keyed `validation_predictions.csv`, `training_history.png`, and `validation_confusion_matrices.png`. The selected weights are saved locally at `checkpoints/distilbert/best.safetensors`. The aggregate JSON and CSV files are part of the GitHub submission. Regenerate the local artifacts from the commands above when starting from a fresh clone.
 
@@ -315,3 +173,28 @@ SPOILER_NOTEBOOK_MODE=full SPOILER_DEVICE=mps jupyter execute --timeout=300 note
 Full mode keeps its files under `results/final/local/notebook_reproduction/`. The default CLI stores paired scores, the frozen test manifest, and the error worksheet under `results/final/local/`. This directory is ignored by Git. Annotate the `human_category` and `human_notes` fields in `error_worksheet.csv` and update `annotation_status` after reviewing a case. The report command preserves annotations for matching review IDs. The notebook saves aggregate outputs only.
 
 [Dataset paper](https://arxiv.org/abs/2212.06034) · [GloVe paper](https://aclanthology.org/D14-1162/) · [DistilBERT paper](https://arxiv.org/abs/1910.01108)
+
+
+## Supplemental Colab experiment
+
+Hou Wai Yip added the [standalone source notebook](notebooks/spoiler_police_colab.ipynb), [aggregate export and figures](results/colab/), [export verifier](scripts/verify_colab_results.py), and [notebook tests](tests/test_colab_notebook.py). The notebook copy has empty cell outputs. Its saved CSVs and figures document the reported Colab run.
+
+| Setting | Primary benchmark | Supplemental Colab |
+|---|---|---|
+| Reviews | 50,000 | 8,000 |
+| Train / validation / test | 40,004 / 4,999 / 4,997 | 6,000 / 1,000 / 1,000 |
+| Test movies | 164 | 185 |
+| Shared token limit, including special tokens | 256 | 128 |
+| GloVe embedding dimension | 100 | 50 |
+| DistilBERT updates in one epoch | Final transformer block and classification head | All layers and classification head |
+| Other models | TF-IDF + LR and fixed majority | GloVe + LR and DistilBERT only |
+
+On the Colab test split, the exported F1 is 0.4472 for GloVe and 0.4556 for DistilBERT at their own validation-selected thresholds. The export reports nine inputs changed and zero prediction flips after cue removal. These results are descriptive for the supplemental split. Each run has its own review assignments, preprocessing, checkpoints, cutoffs, and warning rule. Keep the tables and interpretations within their respective experiments. [Colab test metrics](results/colab/test_metrics.csv) · [Colab settings](results/colab/experiment.json)
+
+For the delivered results, use the tracked Colab aggregate files. A new Colab run requires a GPU and the notebook's dependency and download cells. To verify an existing full export without running inference, place its manifest, test predictions, and completed worksheet under the ignored `results/colab/local/` directory, then run `python scripts/verify_colab_results.py`. This optional verifier regenerates aggregate verification and category counts. The full export was unavailable on the consolidation machine. The recorded verification and current package checks are described in [PROGRESS.md](PROGRESS.md).
+
+### Review text and annotation handling
+
+Kaggle's dataset metadata lists CC BY 4.0. The license grants rights the licensor has authority to grant, and the available sources do not establish permission for individual IMDb review text. This submission uses aggregate annotation counts and category summaries. The byte-for-byte Colab worksheet copy is retained at ignored `results/colab/local/manual_error_analysis.csv`. Its 40 annotated model/error rows represent 39 reviews. The submitted summaries retain the teammate's categories, including 10 ambiguous or potentially incorrect label cases and eight possible truncation cases. These are sampled counts. [Kaggle dataset](https://www.kaggle.com/datasets/rmisra/imdb-spoiler-dataset) · [Kaggle metadata](https://www.kaggle.com/api/v1/datasets/view/rmisra/imdb-spoiler-dataset) · [CC BY 4.0 terms](https://creativecommons.org/licenses/by/4.0/legalcode.en) · [Category counts](results/colab/error_category_counts.csv)
+
+The primary review worksheet is `results/final/local/error_worksheet.csv`. Its 46 unique cases and automated suggestions are ready for manual annotation. The local workflow in [WALKTHROUGH.md](WALKTHROUGH.md#before-the-session) explains which fields to fill.

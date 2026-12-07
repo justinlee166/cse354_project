@@ -25,6 +25,8 @@ def main():
     local = OUT / "local"
     if not (local / "review_manifest.jsonl").exists():
         raise SystemExit("Full export required: place the downloaded results in results/colab/local/.")
+    if not (local / "manual_error_analysis.csv").is_file():
+        raise SystemExit("Place the completed worksheet in results/colab/local/manual_error_analysis.csv.")
     settings = json.loads((OUT / "experiment.json").read_text())
     manifest_path = local / "review_manifest.jsonl"
     digest = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
@@ -66,7 +68,7 @@ def main():
             assert math.isclose(value, float(metric[key]), abs_tol=1e-12)
         if condition == "original" and metric["subset"] == "all":
             confusion[metric["model"]] = dict(tn=tn, fp=fp, fn=fn, tp=tp)
-    annotations = read_csv("manual_error_analysis.csv")
+    annotations = read_csv("local/manual_error_analysis.csv")
     keys = set()
     for row in annotations:
         key = (row["review_id"], row["model"], row["error_type"])
@@ -82,7 +84,7 @@ def main():
         assert (source["label"], source[f"{models[row['model']]}_original_prediction"]) == expected
     categories = Counter(r["human_category"] for r in annotations)
     with (OUT / "error_category_counts.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["human_category", "reviewed_rows"])
         writer.writerows(sorted(categories.items(), key=lambda item: (-item[1], item[0])))
     flips = {name: sum(r[f"{slug}_original_prediction"] != r[f"{slug}_cue_removed_prediction"] for r in predictions) for name, slug in models.items()}

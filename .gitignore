@@ -75,7 +75,6 @@ spoiler_police_colab/
 !/results/colab/split_summary.csv
 !/results/colab/validation_metrics.csv
 !/results/colab/test_metrics.csv
-!/results/colab/manual_error_analysis.csv
 !/results/colab/error_category_counts.csv
 !/results/colab/confusion_matrices.png
 !/results/colab/cue_removal_f1.png

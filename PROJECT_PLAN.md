@@ -1,20 +1,8 @@
 # Spoiler Police project plan
 
-## Current submission scope
+The proposed submission uses the frozen **50,000-review primary benchmark** and the executed [walkthrough notebook](notebooks/spoiler_police.ipynb). Main report figures and results come from `results/final/`. The [report outline](REPORT_OUTLINE.md) and [TA script](WALKTHROUGH.md) use that evidence.
 
-The completed Colab run is the current experiment: GloVe 50d + LR versus fully
-fine-tuned DistilBERT, 6,000/1,000/1,000 reviews, and a shared 128-token budget.
-Its reviewed outputs are in `results/colab/`, and its source notebook is
-`notebooks/spoiler_police_colab.ipynb`. All 40 worksheet rows (39 unique reviews)
-are human annotated. The source notebook has no saved execution outputs; the
-original executed Colab notebook was not included in the downloaded export.
-Code, CSVs, figures and configuration are prepared for a manual Git commit/push.
-The team will create the report and presentation separately. See README.md for
-paths and reproduction instructions.
-
-## Earlier experiment plan
-
-The phases below describe the separate earlier 50,000-review experiment.
+Hou Wai Yip's [supplemental Colab workflow](notebooks/spoiler_police_colab.ipynb) and saved aggregates remain available under `results/colab/`. Its independent 8,000-review split and model settings support a separate appendix. The annotation counts summarize its own reviewed cases. Primary annotations are still pending.
 
 The final report is due December 11, 2026. The TA walkthrough is five minutes. The main question is how well models generalize to reviews of movies excluded from training.
 
