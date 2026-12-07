@@ -1,0 +1,56 @@
+{
+  "seed": 354,
+  "model": "distilbert/distilbert-base-uncased",
+  "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+  "split_sizes": {
+    "train": 6000,
+    "validation": 1000,
+    "test": 1000
+  },
+  "max_length": 128,
+  "glove_dimensions": 50,
+  "logistic_regression": {
+    "C": 1.0,
+    "max_iter": 1000,
+    "class_weight": null
+  },
+  "distilbert": {
+    "epochs": 1,
+    "batch_size": 16,
+    "learning_rate": 2e-05,
+    "all_layers_trainable": true,
+    "mixed_precision": true
+  },
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "thresholds": {
+    "GloVe + LR": 0.1715331334412448,
+    "DistilBERT": 0.24413767457008362
+  },
+  "timings": {
+    "glove_train_seconds": 0.7448267819999614,
+    "distilbert_train_seconds": 27.894500816999994,
+    "glove_original_inference_seconds": 0.18625947599997517,
+    "distilbert_original_inference_seconds": 1.4814164910000045,
+    "glove_cue_removed_inference_seconds": 0.0027821330000392663,
+    "distilbert_cue_removed_inference_seconds": 0.02243026200000031
+  },
+  "cue_pattern": "\\b(?:spoiler[\\s-]+alerts?|spoilers?[\\s-]+ahead|contains?[\\s-]+spoilers?|warning[\\s:,-]+spoilers?|no[\\s-]+spoilers?|non[\\s-]*spoilers?|spoiler[\\s-]+free)\\b",
+  "cleaning": {
+    "invalid_rows": 0,
+    "duplicate_or_conflicting_rows_removed": 641,
+    "clean_rows": 573272
+  },
+  "raw_sha256": "895a08ea19472525538f1df6d38500351075f05a6de8849f6c21825b96437ad7",
+  "glove_sha256": "c99ba128d1efdaa3496b7542ba599ecdd1dd6679114d3b5ce19f0ec208b4aa5b",
+  "manifest_sha256": "5f41180ff4f21c9c7cc8ebccd1bcc152743f8a3f972730440f909cb146e33d59",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "4.55.4",
+    "tokenizers": "0.21.4",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.7.2"
+  },
+  "manual_annotation_status": "Inspect manual_error_analysis.csv; annotations are user supplied."
+}

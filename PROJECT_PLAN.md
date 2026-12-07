@@ -1,5 +1,21 @@
 # Spoiler Police project plan
 
+## Current submission scope
+
+The completed Colab run is the current experiment: GloVe 50d + LR versus fully
+fine-tuned DistilBERT, 6,000/1,000/1,000 reviews, and a shared 128-token budget.
+Its reviewed outputs are in `results/colab/`, and its source notebook is
+`notebooks/spoiler_police_colab.ipynb`. All 40 worksheet rows (39 unique reviews)
+are human annotated. The source notebook has no saved execution outputs; the
+original executed Colab notebook was not included in the downloaded export.
+Code, CSVs, figures and configuration are prepared for a manual Git commit/push.
+The team will create the report and presentation separately. See README.md for
+paths and reproduction instructions.
+
+## Earlier experiment plan
+
+The phases below describe the separate earlier 50,000-review experiment.
+
 The final report is due December 11, 2026. The TA walkthrough is five minutes. The main question is how well models generalize to reviews of movies excluded from training.
 
 | Phase | Deliverables | Completion criteria |

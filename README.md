@@ -1,8 +1,152 @@
 # Spoiler Police
 
-Spoiler Police is a CSE 354 Natural Language Processing project. We compare spoiler detection in IMDb reviews when the evaluation movies are absent from training. The systems are word unigram/bigram TF-IDF with logistic regression, averaged GloVe embeddings with logistic regression, and partially fine-tuned DistilBERT. A fixed majority-class classifier provides a reference.
+CSE 354 Natural Language Processing: detecting spoilers in reviews of movies
+excluded from training. The current completed Google Colab experiment compares
+averaged 50-dimensional GloVe + logistic regression with fully fine-tuned
+DistilBERT on the same 6,000 training, 1,000 validation, and 1,000 test reviews.
 
-Open the [executed project notebook](notebooks/spoiler_police.ipynb) for the five-minute walkthrough and the [report-ready results](results/final/) for aggregate figures and tables.
+## Files for grading and presentation preparation
+
+| Path | Contents |
+|---|---|
+| [notebooks/spoiler_police_colab.ipynb](notebooks/spoiler_police_colab.ipynb) | Standalone training and evaluation notebook for the current Colab run |
+| [results/colab/](results/colab/) | Current run's exported CSVs, figures, configuration, and verification evidence |
+| [results/colab/manual_error_analysis.csv](results/colab/manual_error_analysis.csv) | Human-reviewed worksheet: 40 model/error rows covering 39 unique reviews |
+| [results/colab/error_category_counts.csv](results/colab/error_category_counts.csv) | Counts of the human categories across the sampled worksheet rows |
+| [results/colab/test_metrics.csv](results/colab/test_metrics.csv) | Original and warning-removed test precision, recall, and F1, overall and on changed inputs |
+| [results/colab/validation_metrics.csv](results/colab/validation_metrics.csv) | Validation-selected thresholds and validation scores |
+| [results/colab/split_summary.csv](results/colab/split_summary.csv) | Split sizes, movie counts, spoiler rates, and truncation counts |
+| [results/colab/experiment.json](results/colab/experiment.json) | Actual run settings, timings, hardware, package versions, and source checksums |
+| [results/colab/verification.json](results/colab/verification.json) | Independently recomputed metrics, overlap checks, annotation checks, and file hashes |
+| [results/colab/confusion_matrices.png](results/colab/confusion_matrices.png) | Exported confusion matrices |
+| [results/colab/cue_removal_f1.png](results/colab/cue_removal_f1.png) | Exported warning-removal comparison |
+| [scripts/verify_colab_results.py](scripts/verify_colab_results.py) | Recheck the full saved export without retraining |
+| [tests/test_colab_notebook.py](tests/test_colab_notebook.py) | Notebook logic and download fallback checks |
+| [src/](src/) and [notebooks/spoiler_police.ipynb](notebooks/spoiler_police.ipynb) | Earlier modular implementation and its notebook; a separate experiment |
+
+The current notebook was run by the project owner in Colab. The repository copy
+is the runnable source notebook, with empty outputs. The downloaded results
+folder did not include an executed `.ipynb`; this repository does not claim that
+its Colab notebook contains the original run's cell outputs. To include those,
+download the executed notebook from Colab and replace
+`notebooks/spoiler_police_colab.ipynb` before committing. Keep the saved CSVs as
+the evidence for the completed run. The report and presentation are prepared
+separately by the project team.
+
+## Current experiment and measured results
+
+Movies are split before sampling. Both models use the same original-text prefix
+within 128 DistilBERT tokens including special tokens. Cleaning collapses
+whitespace for duplicate detection, keeps one consistent duplicate, and removes
+conflicting duplicate groups. The export records 573,272 cleaned reviews after
+641 duplicate/conflicting rows were removed. Metadata is used for grouping and
+analysis, not as model features.
+
+GloVe uses averaged 50-dimensional static embeddings and logistic regression
+with C=1, max_iter=1000, and no class weighting. DistilBERT fine-tunes all layers
+for one epoch, batch size 16, learning rate 2e-5, on a Tesla T4 with mixed
+precision. The seed is 354. Spoiler F1 on validation selects each model's
+threshold; the models and thresholds stay fixed during test evaluation and
+warning removal.
+
+| Model | Validation threshold | Test precision | Test recall | Test spoiler F1 |
+|---|---:|---:|---:|---:|
+| GloVe + LR | 0.171533 | 0.2947 | 0.9270 | 0.4472 |
+| DistilBERT | 0.244138 | 0.3467 | 0.6642 | 0.4556 |
+
+The test set contains 1,000 reviews from 185 movies, including 274 spoilers.
+DistilBERT has slightly higher F1 and fewer false positives (343 versus 608);
+GloVe catches more spoilers (254 versus 182). This run has no confidence
+intervals or repeated-seed analysis, so the small F1 gap is descriptive.
+
+Warning removal changes 9 test inputs. Both models' scores change on those
+inputs, but no predicted classes change; overall and affected-subset F1 stay
+unchanged. This small affected subset does not establish that the models are
+independent of warning cues.
+
+Of the 1,000 test reviews, 887 are truncated. Full-review labels may describe
+spoilers absent from the visible prefix. Human review tagged 8 worksheet rows
+as possibly missing spoilers through truncation, 10 as ambiguous/potentially
+incorrect labels, and 6 as spoiler-free character or ending discussion. These
+are sampled error-row counts, not population estimates or corrected test labels.
+One review occurs under both models, explaining 40 rows versus 39 unique reviews.
+Original labels and metric files are preserved.
+
+## Run the current notebook
+
+Open `notebooks/spoiler_police_colab.ipynb` in Google Colab, select
+**Runtime > Change runtime type > T4 GPU**, and run all cells. The notebook
+installs its dependencies, downloads the IMDb dataset and GloVe vectors,
+trains both models, evaluates the frozen settings, and exports a results ZIP.
+It attempts Hugging Face for GloVe before falling back to Stanford; manual
+upload instructions are provided if both downloads fail. Downloads need
+several GB of disk space. Hardware and library versions can affect reruns.
+The notebook references the original proposal filename, which is not present
+in this checkout; its experimental settings are documented here and in the notebook.
+
+The notebook writes to `spoiler_police_colab/results/` in its runtime. To reuse
+the human-reviewed annotations when rerunning the worksheet cell with matching
+cases, first copy `results/colab/manual_error_analysis.csv` to that runtime's
+`spoiler_police_colab/results/manual_error_analysis.csv`. Download the new ZIP
+before ending the Colab session. Compare reruns separately before replacing
+published results.
+
+The exact observed versions are in `results/colab/experiment.json`. The root
+`requirements.txt` and `requirements-notebook.txt` belong to the earlier local
+pipeline; the standalone Colab notebook uses its own installation cell.
+
+## Local export and verification
+
+The complete downloaded export was copied into `results/colab/local/` on the
+project machine. It contains the review manifest, paired test predictions,
+GloVe vectors/classifier, DistilBERT weights/tokenizer, and original result files.
+This folder is ignored by Git, as are raw datasets and model weights. The
+268 MB transformer checkpoint exceeds GitHub's normal single-file limit.
+A fresh clone contains the published evidence above; rerun Colab to regenerate
+the full export, or unpack an existing export into `results/colab/local/`.
+
+From the repository root, full export verification uses only the Python standard library:
+
+```powershell
+python scripts/verify_colab_results.py
+```
+
+It checks the manifest checksum; split sizes and summaries; disjoint movies,
+review IDs, normalized reviews and model inputs; test text/labels; saved scores
+and predictions; all exported test metrics; and the completed human annotations.
+It regenerates `verification.json` and `error_category_counts.csv` without
+training or inference. Notebook logic tests can be run in the existing test
+environment with:
+
+```powershell
+py -3.11 -m pytest -q tests/test_colab_notebook.py
+```
+
+## Commit and push manually
+
+Run these commands from the repository root after reviewing the changes:
+
+```powershell
+git status --short
+git diff --stat
+git add README.md PROGRESS.md PROJECT_PLAN.md .gitignore notebooks/spoiler_police_colab.ipynb tests/test_colab_notebook.py scripts/verify_colab_results.py results/colab
+git diff --cached --stat
+git commit -m "Add completed Colab results and human-reviewed error analysis"
+git push
+```
+
+Git will exclude `results/colab/local/` automatically. Existing tracked source
+and the earlier notebook remain available in GitHub. No commit or push was
+performed during preparation.
+
+## Earlier experiment archive
+
+The remaining instructions and metrics describe the earlier 50,000-review,
+256-token experiment with TF-IDF, 100-dimensional GloVe, and partial DistilBERT
+fine-tuning. They are retained for the existing modules and executed notebook.
+**Do not mix these scores, timings, bootstrap intervals, or 46-case worksheet
+with the current Colab run above.** References to pending phases below describe
+the historical workflow rather than current Colab status.
 
 ## Phase 1 from a fresh checkout
 

@@ -1,5 +1,71 @@
 # Spoiler Police progress
 
+## Completed Colab export integrated, December 7, 2026
+
+- Imported the project owner's completed Colab export from Downloads into
+  `results/colab/local/`, preserving the original files and model artifacts.
+  Published the four supplied CSVs, experiment metadata and two figures under
+  `results/colab/`; retained large model/data files in the ignored local folder.
+- The current experiment uses 6,000/1,000/1,000 reviews, 128 tokens, GloVe 50d
+  with LR and one epoch of full DistilBERT fine-tuning on a Tesla T4. Test spoiler
+  F1 is 0.447183 for GloVe and 0.455569 for DistilBERT. Nine test inputs change
+  after cue removal, with zero prediction flips and unchanged F1 for both models.
+- Confirmed all 40 human annotation rows (39 unique reviews) are complete and
+  match saved test text, original labels and model errors. Generated category
+  counts; sampled row counts are not population error rates.
+- Added `scripts/verify_colab_results.py`: verified the manifest checksum, split
+  sizes/summaries, no movie/review/normalized-text/model-input overlap, test
+  alignment, score-based classes, exported test metrics and reviewed cases.
+  Saved the checks and published-file hashes in `results/colab/verification.json`.
+  This checks saved artifacts; it does not rerun inference or training.
+- Updated README paths, measured results, limitations, reproduction and manual
+  Git instructions. Distinguished the current run from older results preserved
+  below. The available Colab notebook is source-only, with empty outputs; no
+  executed Colab notebook was present in the supplied export.
+- The team will create the report and presentation manually. No report, PDF,
+  slide deck, Git commit or push was created.
+- Validation: all 10 Colab notebook tests passed. `git diff --check` passed;
+  README file links resolve; every imported file matches the downloaded original
+  byte-for-byte; Git excludes the local full export and includes the published
+  CSVs, figures, metadata and verification evidence.
+
+
+## Proposal-aligned Colab implementation, December 6, 2026
+
+Download fix: after a Colab run could not route to `nlp.stanford.edu`, changed
+the GloVe cell to try the pinned `stanfordnlp/glove` archive on Hugging Face
+first, then Stanford. Invalid archives are removed before fallback. If both
+sources fail, the error explains where to upload the extracted 50-dimensional
+file. All 10 notebook checks passed, including simulated connection failures,
+invalid archive responses, and failure of both sources. The full archive
+download and training have not been rerun locally.
+
+Added `notebooks/spoiler_police_colab.ipynb` as a standalone implementation of
+the proposal at `../spoiler-police-proposal.md` relative to the workspace root.
+The earlier notebook and experiments below are preserved and use different settings.
+
+The new notebook downloads and cleans the IMDb reviews, splits movies before
+sampling exactly 6,000/1,000/1,000 reviews, and creates one shared original-text
+prefix within 128 DistilBERT tokens including special tokens. It compares
+50-dimensional averaged GloVe with one logistic regression fit against one epoch
+of full DistilBERT fine-tuning at batch size 16 and learning rate 2e-5. A small
+feature and forward/backward smoke test runs before training. Validation selects
+the F1 thresholds; final test evaluation and case-insensitive cue removal use
+frozen models and thresholds. Unchanged cue-removal inputs reuse original scores;
+cue-removal inference timings therefore cover only changed reviews. The notebook
+saves confusion matrices, paired predictions, metrics, training times, provenance,
+models, and a worksheet with up to 10 false positives and 10 false negatives per
+model. Human annotation fields are left for manual review and preserved on reruns.
+
+Local validation: `py -3.11 -m pytest -q tests/test_colab_notebook.py` passed
+all seven tests. These compile every Python cell and check sampling, a synthetic
+8,000-review split with no overlapping movies or texts, tokenizer wordpiece
+boundaries, GloVe averaging and unknown tokens, threshold maximization, and
+positive/negative cue removal. The checks use notebook code directly and require
+no downloads or GPU. The notebook has not been trained or executed end to end;
+no new benchmark scores or runtime claims are reported. Full execution requires
+the Colab dependencies, downloads, and GPU. Manual error analysis remains pending.
+
 ## Phase 1 run on December 4, 2026
 
 - Cloned the empty GitHub repository and set up the Python package, reproducibility documentation, tests, and ignored data and results directories.

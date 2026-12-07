@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "scope": "Saved export consistency; no model training or inference rerun",
+  "manifest_sha256": "5f41180ff4f21c9c7cc8ebccd1bcc152743f8a3f972730440f909cb146e33d59",
+  "split_sizes": {
+    "train": 6000,
+    "validation": 1000,
+    "test": 1000
+  },
+  "movie_review_normalized_text_and_model_input_overlap": 0,
+  "test_metrics_recomputed": true,
+  "confusion_counts": {
+    "GloVe + LR": {
+      "tn": 118,
+      "fp": 608,
+      "fn": 20,
+      "tp": 254
+    },
+    "DistilBERT": {
+      "tn": 383,
+      "fp": 343,
+      "fn": 92,
+      "tp": 182
+    }
+  },
+  "cue_affected_reviews": 9,
+  "prediction_flips": {
+    "GloVe + LR": 0,
+    "DistilBERT": 0
+  },
+  "reviewed_rows": 40,
+  "unique_reviewed_reviews": 39,
+  "all_annotations_complete_and_match_test_errors": true,
+  "published_file_sha256": {
+    "confusion_matrices.png": "1387c1f30619cde9a37b0f55b1182e3e043de582ffd5af606d9e7965485f4804",
+    "cue_removal_f1.png": "70344048da7e97458b1c95784a7b0c4966c6b5d0c7ec759cece67a4612a2afc8",
+    "error_category_counts.csv": "fef06e016fc9b15e95a70c6da6f36ee465e403af5e9223d3018ef87f3a51b603",
+    "experiment.json": "effa4e98cefcabc2900e3e4f5fe656b790b32e8b895a2fb1e4e7a1bbaf4f36fb",
+    "manual_error_analysis.csv": "a1a0d8d6d3d22ae7d93ce2f34440887e893771ef4392e7710da6e7451568e197",
+    "split_summary.csv": "821adf260fe1fcdc61cf30c211867ee2004fd52d865aa14979c3ce9e91398a29",
+    "test_metrics.csv": "c1b026043895e1e06f9b6f223e327fa1b2c81f5ce6bcc8bd0c8d61d06b7675ba",
+    "validation_metrics.csv": "33d877320079667a7505cb4c9daa455ecd5886712a7da30ba601fc92e9c48200"
+  }
+}

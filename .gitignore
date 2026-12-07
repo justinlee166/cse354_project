@@ -11,6 +11,7 @@ __pycache__/
 .DS_Store
 .kaggle/
 kaggle.json
+spoiler_police_colab/
 
 # Downloaded data, generated reports, and model artifacts
 /data/raw/*
@@ -65,3 +66,17 @@ kaggle.json
 !/results/eda/reviews_per_movie.png
 !/results/eda/spoiler_prevalence.png
 !/results/eda/warning_phrases.png
+
+# Completed Colab run: publish reviewed evidence; retain full models/data locally.
+!/results/colab/
+/results/colab/*
+!/results/colab/experiment.json
+!/results/colab/verification.json
+!/results/colab/split_summary.csv
+!/results/colab/validation_metrics.csv
+!/results/colab/test_metrics.csv
+!/results/colab/manual_error_analysis.csv
+!/results/colab/error_category_counts.csv
+!/results/colab/confusion_matrices.png
+!/results/colab/cue_removal_f1.png
+/.submission_deps/
