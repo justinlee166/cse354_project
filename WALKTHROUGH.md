@@ -27,12 +27,12 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt -r requirements-notebook.txt
 jupyter execute --timeout=60 notebooks/spoiler_police.ipynb
-python -m pytest -q
 ```
 
-With the original frozen data and saved model files present, run the following from the recorded MPS environment to reproduce the primary held-out artifacts. See the [README](README.md) for file requirements and setup.
+With the original frozen data and saved model files present, run the following in a new notebook cell after setup in the recorded MPS environment to reproduce the primary held-out artifacts. See the [README](README.md) for file requirements and setup.
 
-```bash
-python -m src.final_eval --device mps
-python -m src.final_report
+```python
+run_project_module("src.final_eval", "--device", "mps")
+run_project_module("src.final_report")
+run_project_tests()
 ```

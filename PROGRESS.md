@@ -1,5 +1,10 @@
 # Spoiler Police progress
 
+## Notebook consolidation, December 10, 2026
+
+- Moved the primary benchmark implementation, verification helpers, and tests into the editable appendix of `notebooks/spoiler_police.ipynb`. The setup cell loads them from temporary files. Earlier entries below refer to their original repository paths.
+- Preserved Hou Wai Yip’s `notebooks/spoiler_police_colab.ipynb` and both sets of saved results.
+
 ## Submission consolidation, December 7, 2026
 
 - Set the frozen 50,000-review benchmark as the proposed primary submission. Its executed notebook, report outline, and TA script use the original movie groups, shared 256-token prefix, saved checkpoints, and frozen validation cutoffs.

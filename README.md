@@ -15,13 +15,15 @@ The proposed December 11 submission centers on the frozen **50,000-review benchm
 
 ## Primary pipeline
 
-| Stage | What the code does |
-|---|---|
-| Prepare the data | [`preprocess.py`](src/preprocess.py), [`model_text.py`](src/model_text.py), and [`split_data.py`](src/split_data.py) remove duplicates, make a shared 256-token review prefix, and save movie-disjoint splits. |
-| Train the models | [`traditional.py`](src/traditional.py) trains the majority, TF-IDF, and GloVe baselines. [`distilbert.py`](src/distilbert.py) trains the last transformer block and classification head. |
-| Evaluate and explain | [`final_eval.py`](src/final_eval.py) reloads the fitted models and scores held-out reviews with and without warning phrases. [`final_report.py`](src/final_report.py) turns saved predictions into metrics, plots, movie-bootstrap intervals, and an error worksheet. |
+The [primary notebook](notebooks/spoiler_police.ipynb) opens with the walkthrough and live demo. Its **Implementation appendix** contains editable cells for data preparation, training, evaluation, analysis, and tests. The setup cell loads those cells into a temporary directory for use by the notebook. Hou Wai Yip’s [Colab notebook](notebooks/spoiler_police_colab.ipynb) runs its separate benchmark independently.
 
-The primary notebook displays these saved results in standard mode. Full local mode calls the evaluation and analysis modules with the original data and checkpoints. The supplemental Colab notebook has its own data preparation, training, and evaluation code inside the notebook. It runs independently of `src/` on a separate 8,000-review split.
+| Appendix section | What the code does |
+|---|---|
+| Data cleaning and validation | Removes duplicates, makes the shared 256-token prefix, and saves and verifies movie-disjoint splits. |
+| Feature extraction and model training | Trains the traditional models and partially fine-tunes DistilBERT. |
+| Held-out evaluation and analysis | Scores original and warning-removed reviews and generates metrics, figures, intervals, and a review worksheet. |
+
+Run the primary notebook’s setup cell in standard mode first. Add a code cell for the commands below that use `run_project_module` or `run_project_tests`. The walkthrough itself reads saved metrics. It does not train models when you run the notebook.
 
 ## Phase 1 from a fresh checkout
 
@@ -42,19 +44,20 @@ shasum -a 256 data/raw/IMDB_reviews.json
 
 The public download worked without Kaggle credentials. If it requires authentication or returns an HTML sign-in page, download the archive from the [Kaggle dataset page](https://www.kaggle.com/datasets/rmisra/imdb-spoiler-dataset) and extract `IMDB_reviews.json` into `data/raw/`. The review file used here has SHA-256 `895a08ea19472525538f1df6d38500351075f05a6de8849f6c21825b96437ad7`. The source is JSON Lines with `movie_id` and `review_text` strings and an `is_spoiler` Boolean. The separate movie details file is optional. See [Misra's dataset paper](https://arxiv.org/abs/2212.06034) for provenance.
 
-```bash
-python -m src.preprocess
-python -m src.eda
-
-# Full and 50,000-review datasets use the same movie assignments.
-python -m src.split_data --seed 354
-python -m src.split_data --seed 354 --sample-size 50000 \
-  --output data/processed/model_ready_50k.parquet
-
-python -m src.verify --seed 354
-python -m src.verify --seed 354 --sample-size 50000 \
-  --dataset data/processed/model_ready_50k.parquet
-python -m pytest -q
+```python
+run_project_module("src.preprocess")
+run_project_module("src.eda")
+run_project_module("src.split_data", "--seed", "354")
+run_project_module(
+    "src.split_data", "--seed", "354", "--sample-size", "50000",
+    "--output", "data/processed/model_ready_50k.parquet",
+)
+run_project_module("src.verify", "--seed", "354")
+run_project_module(
+    "src.verify", "--seed", "354", "--sample-size", "50000",
+    "--dataset", "data/processed/model_ready_50k.parquet",
+)
+run_project_tests()
 ```
 
 Use `--help` on each module for alternate paths. If offline after acquisition, supply a local copy of the [pinned tokenizer JSON](https://huggingface.co/distilbert/distilbert-base-uncased/blob/12040accade4e8a0f71eabdb258fecc2e7e948be/tokenizer.json) via `--tokenizer-json` on the preprocessing and verification commands. Only the tokenizer is needed in Phase 1.
@@ -71,10 +74,6 @@ Use `--help` on each module for alternate paths. If offline after acquisition, s
 
 | Path | Contents |
 |---|---|
-| `src/preprocess.py` and `src/model_text.py` | Cleaning, stable IDs, and common model inputs |
-| `src/split_data.py` | Movie grouping, seeded splitting, and sampling |
-| `src/eda.py` | Raw review statistics, CSV tables, and plots |
-| `src/verify.py` and `tests/` | Dataset verification and regression tests |
 | `data/processed/clean_reviews.parquet` | Cleaned reviews with common text and no split column yet |
 | `data/processed/model_ready{,_50k}.parquet` | Saved datasets with `review_id`, `movie_id`, `label`, `original_text`, `model_text`, and `split` |
 | `data/processed/*.json` | Cleaning, split and sampling, truncation, and verification reports |
@@ -100,19 +99,13 @@ shasum -a 256 data/raw/glove.6B.100d.txt data/processed/model_ready_50k.parquet
 
 The GloVe text file SHA-256 is `be4367dd257eb945217234f16307c5c74236b648a222cc0b4ffd0dda6a3350b6`. The recorded dataset SHA-256 is `5e3d9f299efd762b67017c7507b386ce36fd9a6cd3f99e68231515c08795c58a`. Byte checksums identify the exact files used for the recorded run. Each experiment also records ordered review-ID and label hashes for train and validation.
 
-```bash
-# Train all three baselines.
-python -m src.traditional train --model all
-
-# Run a single baseline when iterating.
-# python -m src.traditional train --model majority
-# python -m src.traditional train --model tfidf
-# python -m src.traditional train --model glove
-
-# Reload the models, score validation, and verify the saved results.
-python -m src.traditional evaluate --model all
-python -m pytest -q
+```python
+run_project_module("src.traditional", "train", "--model", "all")
+run_project_module("src.traditional", "evaluate", "--model", "all")
+run_project_tests()
 ```
+
+Use `majority`, `tfidf`, or `glove` in place of `all` to run one model.
 
 The 40,004 training rows and 4,999 validation rows come directly from the frozen file. Phase 4 evaluates the 4,997 test rows after selection. Training and validation use `model_text` as the sole text input. Use `--output` to reproduce into a different directory and `--glove` for a different local copy of the same embedding file.
 
@@ -130,12 +123,10 @@ The recorded Apple M4 run emitted NumPy Accelerate `matmul` warnings. The fitted
 
 Phase 3 uses the existing Phase 1 Parquet dataset and the same train and validation manifest as the traditional baselines. It uses the original pretrained DistilBERT weights and the tokenizer revision already pinned for Phase 1. Batches group similar lengths to reduce padding. The script rejects overlength inputs so it can use the saved review text without a second truncation. [DistilBERT model card](https://huggingface.co/distilbert/distilbert-base-uncased)
 
-```bash
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m src.distilbert train --device mps --precision bfloat16
-python -m src.distilbert verify --device mps
-python -m pytest -q
+```python
+run_project_module("src.distilbert", "train", "--device", "mps", "--precision", "bfloat16")
+run_project_module("src.distilbert", "verify", "--device", "mps")
+run_project_tests()
 ```
 
 The recorded run fine-tunes the final transformer block and the classification head in one pass through all training reviews. It uses batch size 32, AdamW with a peak learning rate of 3e-5, training-class-weighted cross entropy, and seed 354. It checks validation halfway through and at the end of the epoch. The best spoiler F1 at 0.5 selects the checkpoint, with the earliest step breaking ties. The chosen checkpoint then gets a separate F1-maximizing cutoff on validation. Phase 4 evaluates the selected checkpoint on test. Use `--device auto` for automatic device selection or `--device cpu` for a slower CPU run. Omit `--precision bfloat16` to train in FP32. Hardware or precision changes can affect the reproduced scores.
@@ -175,10 +166,10 @@ jupyter execute --timeout=60 --inplace notebooks/spoiler_police.ipynb
 
 **Full local reproduction** requires the frozen Parquet file, saved Phase 2 models and validation artifacts, GloVe text file, and saved Phase 3 checkpoint from the earlier instructions. On the project machine, reuse the existing local artifacts. For a fresh checkout, use the Phase 1 acquisition commands and the pinned Phase 2 and 3 training commands to recreate these files. Hardware-dependent reruns can change trained weights and scores. The final evaluation checks the model, dataset, and threshold provenance recorded alongside the local artifacts. Run on the recorded Apple M4 setup with:
 
-```bash
-python -m src.final_eval --device mps
-python -m src.final_report
-python -m pytest -q
+```python
+run_project_module("src.final_eval", "--device", "mps")
+run_project_module("src.final_report")
+run_project_tests()
 ```
 
 To rerun inference from the notebook, start Jupyter with `SPOILER_NOTEBOOK_MODE=full SPOILER_DEVICE=mps` and run all cells. For a headless run:
@@ -194,7 +185,7 @@ Full mode keeps its files under `results/final/local/notebook_reproduction/`. Th
 
 ## Supplemental Colab experiment
 
-Hou Wai Yip added the [standalone source notebook](notebooks/spoiler_police_colab.ipynb), [aggregate export and figures](results/colab/), [export verifier](scripts/verify_colab_results.py), and [notebook tests](tests/test_colab_notebook.py). The notebook copy has empty cell outputs. Its saved CSVs and figures document the reported Colab run.
+Hou Wai Yip added the [standalone source notebook](notebooks/spoiler_police_colab.ipynb), [aggregate export and figures](results/colab/), export verifier, and notebook tests. The verifier and tests are preserved in the primary notebook’s appendix. The notebook copy has empty cell outputs. Its saved CSVs and figures document the reported Colab run.
 
 | Setting | Primary benchmark | Supplemental Colab |
 |---|---|---|
@@ -208,7 +199,7 @@ Hou Wai Yip added the [standalone source notebook](notebooks/spoiler_police_cola
 
 On the Colab test split, the exported F1 is 0.4472 for GloVe and 0.4556 for DistilBERT at their own validation-selected thresholds. The export reports nine inputs changed and zero prediction flips after cue removal. These results are descriptive for the supplemental split. Each run has its own review assignments, preprocessing, checkpoints, cutoffs, and warning rule. Keep the tables and interpretations within their respective experiments. [Colab test metrics](results/colab/test_metrics.csv) · [Colab settings](results/colab/experiment.json)
 
-For the delivered results, use the tracked Colab aggregate files. A new Colab run requires a GPU and the notebook's dependency and download cells. To verify an existing full export without running inference, place its manifest, test predictions, and completed worksheet under the ignored `results/colab/local/` directory, then run `python scripts/verify_colab_results.py`. This optional verifier regenerates aggregate verification and category counts. The full export was unavailable on the consolidation machine. The recorded verification and current package checks are described in [PROGRESS.md](PROGRESS.md).
+For the delivered results, use the tracked Colab aggregate files. A new Colab run requires a GPU and the notebook's dependency and download cells. To verify an existing full export without running inference, place its manifest, test predictions, and completed worksheet under the ignored `results/colab/local/` directory, then run `run_project_module("scripts.verify_colab_results")` from the primary notebook. This optional verifier regenerates aggregate verification and category counts. The full export was unavailable on the consolidation machine. The recorded verification and current package checks are described in [PROGRESS.md](PROGRESS.md).
 
 ### Review text and annotation handling
 
