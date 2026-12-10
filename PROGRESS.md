@@ -1,12 +1,25 @@
 # Spoiler Police progress
 
-## Completed Colab export integrated, December 7, 2026
+## Notebook consolidation, December 10, 2026
+
+- Moved the primary benchmark implementation, verification helpers, and tests into the editable appendix of `notebooks/spoiler_police.ipynb`. The setup cell loads them from temporary files. Earlier entries below refer to their original repository paths.
+- Preserved Hou Wai Yip’s `notebooks/spoiler_police_colab.ipynb` and both sets of saved results.
+
+## Submission consolidation, December 7, 2026
+
+- Set the frozen 50,000-review benchmark as the proposed primary submission. Its executed notebook, report outline, and TA script use the original movie groups, shared 256-token prefix, saved checkpoints, and frozen validation cutoffs.
+- Preserved Hou Wai Yip’s 8,000-review Colab notebook, results, and tests. The supplemental run uses separate partitions, a 128-token limit, 50d GloVe, and full one-epoch DistilBERT fine-tuning.
+- Retained the 40-row Colab worksheet byte-for-byte from Git in the ignored local export directory. The submission retains aggregate category counts. The published count file matches the originally recorded hash after CRLF normalization. The worksheet copy has a different digest from the original export attestation, and the full Colab export is unavailable for reconciliation on this machine. Both digests are recorded in `results/colab/verification.json`.
+- Checked the 46-case primary worksheet against its saved predictions. All human annotation fields remain pending. The TA script gives reviewers the steps for recording judgments.
+- All 28 tests passed and the primary notebook executed in a clean kernel. I recomputed the primary metrics and bootstrap from saved predictions, checked frozen cutoff and checkpoint hashes, and reproduced all four final figures and five raw EDA figures pixel-for-pixel. The supplemental aggregate hashes, confusion-matrix counts, metric arithmetic, cutoffs, and annotation totals matched the committed evidence. Full Colab inference and row-level export verification remain outside this check.
+
+## Supplemental Colab export integrated by Hou Wai Yip, December 7, 2026
 
 - Imported the project owner's completed Colab export from Downloads into
   `results/colab/local/`, preserving the original files and model artifacts.
   Published the four supplied CSVs, experiment metadata and two figures under
   `results/colab/`; retained large model/data files in the ignored local folder.
-- The current experiment uses 6,000/1,000/1,000 reviews, 128 tokens, GloVe 50d
+- This supplemental experiment uses 6,000/1,000/1,000 reviews, 128 tokens, GloVe 50d
   with LR and one epoch of full DistilBERT fine-tuning on a Tesla T4. Test spoiler
   F1 is 0.447183 for GloVe and 0.455569 for DistilBERT. Nine test inputs change
   after cue removal, with zero prediction flips and unchanged F1 for both models.
@@ -19,11 +32,9 @@
   Saved the checks and published-file hashes in `results/colab/verification.json`.
   This checks saved artifacts; it does not rerun inference or training.
 - Updated README paths, measured results, limitations, reproduction and manual
-  Git instructions. Distinguished the current run from older results preserved
-  below. The available Colab notebook is source-only, with empty outputs; no
+  Git instructions. Described the Colab run separately from the 50,000-review benchmark. The available Colab notebook is source-only, with empty outputs; no
   executed Colab notebook was present in the supplied export.
-- The team will create the report and presentation manually. No report, PDF,
-  slide deck, Git commit or push was created.
+- The team will create the report and presentation. Hou Wai Yip published the Colab implementation and export in commit `15a4413`.
 - Validation: all 10 Colab notebook tests passed. `git diff --check` passed;
   README file links resolve; every imported file matches the downloaded original
   byte-for-byte; Git excludes the local full export and includes the published
