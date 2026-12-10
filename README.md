@@ -2,6 +2,8 @@
 
 CSE 354 Natural Language Processing. How well can classifiers detect spoilers in reviews of movies they have never seen during training?
 
+The original project code was developed in the [Spoiler Police GitHub repository](https://github.com/justinlee166/cse354_project). The classifiers take review text directly and use no prompts.
+
 The proposed December 11 submission centers on the frozen **50,000-review benchmark**. The movie-disjoint splits contain 40,004 training, 4,999 validation, and 4,997 test reviews. We compare a majority baseline, TF-IDF, averaged 100d GloVe vectors, and one epoch of partial DistilBERT fine-tuning.
 
 ## Start here
@@ -30,17 +32,17 @@ Open the [primary notebook](notebooks/spoiler_police.ipynb) in standard mode. Ru
 
 The [primary notebook](notebooks/spoiler_police.ipynb) opens with the walkthrough and live demo. Its **Implementation appendix** contains editable cells for data preparation, training, evaluation, analysis, and tests. The setup cell loads those cells into a temporary directory for use by the notebook. Hou Wai Yip’s [Colab notebook](notebooks/spoiler_police_colab.ipynb) runs its separate benchmark independently.
 
-| Appendix section | What the code does |
-|---|---|
-| Data cleaning and validation | Removes duplicates, makes the shared 256-token prefix, and saves and verifies movie-disjoint splits. |
-| Feature extraction and model training | Trains the traditional models and partially fine-tunes DistilBERT. |
-| Held-out evaluation and analysis | Scores original and warning-removed reviews and generates metrics, figures, intervals, and a review worksheet. |
+| Appendix section | Functions in `notebooks/spoiler_police.ipynb` | What the code does |
+|---|---|---|
+| Data cleaning and validation | `clean_reviews`, `model_prefixes`, `assign_movies`, `sample_reviews` | Removes duplicates, makes the shared 256-token prefix, and creates movie-disjoint splits. |
+| Feature extraction and model training | `average_reviews`, `train_model`, `select_threshold`, `build_model`, `train` | Trains the traditional models, selects validation thresholds, and partially fine-tunes DistilBERT. |
+| Held-out evaluation and analysis | `load_frozen`, `remove_cues`, `run_inference`, `model_tables`, `bootstrap_f1`, `worksheet`, `make_figures` | Scores original and warning-removed reviews and generates tables, intervals, the review worksheet, and figures. |
 
 Run the primary notebook’s setup cell in standard mode first. Add a code cell for the commands below that use `run_project_module` or `run_project_tests`. The walkthrough itself reads saved metrics. It does not train models when you run the notebook.
 
 ## Phase 1 from a fresh checkout
 
-The commands use Python 3.12 and were verified on macOS. Allow at least 3 GB of disk space for the archive, source file, environment, and both processed datasets. Run from the repository root.
+The commands use Python 3.12 and were verified on macOS. The main dependencies are scikit-learn 1.7.2, PyTorch 2.9.1, and Transformers 4.55.4. The full versions are pinned in [requirements.txt](requirements.txt) and [requirements-notebook.txt](requirements-notebook.txt). Allow at least 3 GB of disk space for the archive, source file, environment, and both processed datasets. Run from the repository root.
 
 ```bash
 python3.12 -m venv .venv
@@ -177,7 +179,7 @@ python -m pip install -r requirements.txt -r requirements-notebook.txt
 jupyter execute --timeout=60 --inplace notebooks/spoiler_police.ipynb
 ```
 
-**Full local reproduction** requires the frozen Parquet file, saved Phase 2 models and validation artifacts, GloVe text file, and saved Phase 3 checkpoint from the earlier instructions. On the project machine, reuse the existing local artifacts. For a fresh checkout, use the Phase 1 acquisition commands and the pinned Phase 2 and 3 training commands to recreate these files. Hardware-dependent reruns can change trained weights and scores. The final evaluation checks the model, dataset, and threshold provenance recorded alongside the local artifacts. Run on the recorded Apple M4 setup with:
+**Full local reproduction** requires the frozen Parquet file, saved Phase 2 models and validation artifacts, GloVe text file, and saved Phase 3 checkpoint. The fitted models are stored on the project machine at `results/traditional/{majority,tfidf,glove}/model.joblib` and `checkpoints/distilbert/best.safetensors`. GitHub contains the code and aggregate results. For a fresh checkout, use the Phase 1 acquisition commands and the pinned Phase 2 and 3 training commands to recreate the local files. Hardware-dependent reruns can change trained weights and scores. The final evaluation checks the model, dataset, and threshold provenance recorded alongside the local artifacts. Run on the recorded Apple M4 setup with:
 
 ```python
 run_project_module("src.final_eval", "--device", "mps")
@@ -199,6 +201,8 @@ Full mode keeps its files under `results/final/local/notebook_reproduction/`. Th
 ## Supplemental Colab experiment
 
 Hou Wai Yip added the [standalone source notebook](notebooks/spoiler_police_colab.ipynb), [aggregate export and figures](results/colab/), export verifier, and notebook tests. The verifier and tests are preserved in the primary notebook’s appendix. The notebook copy has empty cell outputs. Its saved CSVs and figures document the reported Colab run.
+
+The Colab notebook uses `shared_prefix` and `sample_partition` to prepare the split inputs, `glove_features` and `bert_scores` for feature generation and scoring, and `best_threshold`, `score_metrics`, and `remove_cues` for evaluation.
 
 | Setting | Primary benchmark | Supplemental Colab |
 |---|---|---|
