@@ -1,6 +1,6 @@
 # Five-minute TA walkthrough
 
-Open the [executed primary notebook](notebooks/spoiler_police.ipynb) in standard mode. Use the saved outputs during the walkthrough. The supplemental Colab experiment belongs in the appendix. [Primary results and figures](results/final/)
+Open the [executed primary notebook](notebooks/spoiler_police.ipynb) in standard mode. Use the saved outputs for the results and run the **Live demo on one review** cell under Warning phrase ablation. The supplemental Colab experiment belongs in the appendix. [Primary results and figures](results/final/)
 
 | Time | Show | Say |
 |---|---|---|
@@ -13,6 +13,7 @@ Open the [executed primary notebook](notebooks/spoiler_police.ipynb) in standard
 
 ## Before the session
 
+- Run the notebook's setup cell, then edit `review` in the live demo and run the demo cell to show the original input and its warning-removed version. On the project machine, the saved TF-IDF model scores both versions. Run the notebook in standard mode.
 - Use the ignored `results/final/local/error_worksheet.csv`. It has 46 unique cases, model scores, predictions, retained prefixes, and full review text. All 46 are pending human review.
 - Read the prefix first and the full review second. Use `human_category` to record a category such as explicit revelation, premise summary, warning ambiguity, possible truncation, or uncertain label. Record what supports the judgment in `human_notes`; update `annotation_status` after review. Keep the recorded label and automated suggestions intact.
 - For the report, select two or three paraphrased, non-identifying examples after review. Keep row-level text, notes, and identifiers local. The Colab review counts come from a separate sample.
