@@ -8,10 +8,23 @@ The proposed December 11 submission centers on the frozen **50,000-review benchm
 
 | Task | Where to start |
 |---|---|
-| Walk through the primary results | [Executed notebook](notebooks/spoiler_police.ipynb) and [five-minute TA script](WALKTHROUGH.md) |
-| Find numbers and figures for the report | [Held-out results](results/final/) and [report outline](REPORT_OUTLINE.md) |
+| Walk through the primary results | [Executed notebook](notebooks/spoiler_police.ipynb) and [five-minute TA walkthrough](#five-minute-ta-walkthrough) |
+| Find numbers and figures for the report | [Held-out results and figures](results/final/) |
 | Trace a result to the code | [Primary pipeline map](#primary-pipeline) |
 | Train the supplemental experiment in Colab | [Hou Wai Yip’s standalone notebook](notebooks/spoiler_police_colab.ipynb) and [its run settings](#supplemental-colab-experiment) |
+
+## Five-minute TA walkthrough
+
+Open the [primary notebook](notebooks/spoiler_police.ipynb) in standard mode. Run setup before showing the live demo.
+
+| Time | In the notebook |
+|---|---|
+| 0:00–0:35 | Ask how well the classifiers detect spoilers for movies excluded from training. |
+| 0:35–1:20 | Show the movie-disjoint split and the shared 256-token input limit. |
+| 1:20–2:15 | Explain the baseline and three learned models. Show how validation selected the scoring thresholds. |
+| 2:15–3:20 | Show the held-out F1 table and precision-recall curves. Explain the movie-level bootstrap comparison. |
+| 3:20–4:20 | Show the 62 affected reviews in the warning phrase ablation. Edit a review and run **Live demo on one review**. |
+| 4:20–5:00 | Explain how to reproduce the results and how truncation limits what the models can see. |
 
 ## Primary pipeline
 
@@ -80,7 +93,7 @@ Use `--help` on each module for alternate paths. If offline after acquisition, s
 | `results/eda/` | Summary JSON, four CSV tables, and five PNG figures |
 | `notebooks/` | Primary executed walkthrough and supplemental Colab notebook |
 
-Use the same saved dataset for all three models. Read `model_text` as the only feature source and `label` as the target. The remaining columns support identity, analysis, and partitioning. Fit all learned preprocessing and model parameters on the training split, tune on validation, and use test only for the final locked evaluation. The raw warning counts use case-insensitive phrase matches as heuristics for Phase 4. See [PROGRESS.md](PROGRESS.md) for the recorded run and [PROJECT_PLAN.md](PROJECT_PLAN.md) for later phases.
+Use the same saved dataset for all three models. Read `model_text` as the only feature source and `label` as the target. The remaining columns support identity, analysis, and partitioning. Fit all learned preprocessing and model parameters on the training split, tune on validation, and use test only for the final locked evaluation. The raw warning counts use case-insensitive phrase matches as heuristics for Phase 4. [Saved exploratory results](results/eda/)
 
 ## Phase 2 traditional baselines
 
@@ -199,10 +212,10 @@ Hou Wai Yip added the [standalone source notebook](notebooks/spoiler_police_cola
 
 On the Colab test split, the exported F1 is 0.4472 for GloVe and 0.4556 for DistilBERT at their own validation-selected thresholds. The export reports nine inputs changed and zero prediction flips after cue removal. These results are descriptive for the supplemental split. Each run has its own review assignments, preprocessing, checkpoints, cutoffs, and warning rule. Keep the tables and interpretations within their respective experiments. [Colab test metrics](results/colab/test_metrics.csv) · [Colab settings](results/colab/experiment.json)
 
-For the delivered results, use the tracked Colab aggregate files. A new Colab run requires a GPU and the notebook's dependency and download cells. To verify an existing full export without running inference, place its manifest, test predictions, and completed worksheet under the ignored `results/colab/local/` directory, then run `run_project_module("scripts.verify_colab_results")` from the primary notebook. This optional verifier regenerates aggregate verification and category counts. The full export was unavailable on the consolidation machine. The recorded verification and current package checks are described in [PROGRESS.md](PROGRESS.md).
+For the delivered results, use the tracked Colab aggregate files. A new Colab run requires a GPU and the notebook's dependency and download cells. To verify an existing full export without running inference, place its manifest, test predictions, and completed worksheet under the ignored `results/colab/local/` directory, then run `run_project_module("scripts.verify_colab_results")` from the primary notebook. This optional verifier regenerates aggregate verification and category counts. The full export was unavailable on the consolidation machine. [Saved Colab verification](results/colab/verification.json)
 
 ### Review text and annotation handling
 
 Kaggle's dataset metadata lists CC BY 4.0. The license grants rights the licensor has authority to grant, and the available sources do not establish permission for individual IMDb review text. This submission uses aggregate annotation counts and category summaries. The byte-for-byte Colab worksheet copy is retained at ignored `results/colab/local/manual_error_analysis.csv`. Its 40 annotated model/error rows represent 39 reviews. The submitted summaries retain the teammate's categories, including 10 ambiguous or potentially incorrect label cases and eight possible truncation cases. These are sampled counts. [Kaggle dataset](https://www.kaggle.com/datasets/rmisra/imdb-spoiler-dataset) · [Kaggle metadata](https://www.kaggle.com/api/v1/datasets/view/rmisra/imdb-spoiler-dataset) · [CC BY 4.0 terms](https://creativecommons.org/licenses/by/4.0/legalcode.en) · [Category counts](results/colab/error_category_counts.csv)
 
-The primary review worksheet is `results/final/local/error_worksheet.csv`. Its 46 unique cases and automated suggestions are ready for manual annotation. The local workflow in [WALKTHROUGH.md](WALKTHROUGH.md#before-the-session) explains which fields to fill.
+The primary review worksheet is `results/final/local/error_worksheet.csv`. Its 46 unique cases and automated suggestions are ready for manual annotation. Read the retained prefix before the full review. Record the category in `human_category` and your evidence in `human_notes`, then update `annotation_status`. Keep review text and notes local.
