@@ -2,9 +2,26 @@
 
 CSE 354 Natural Language Processing. How well can classifiers detect spoilers in reviews of movies they have never seen during training?
 
-The proposed December 11 submission centers on the frozen **50,000-review benchmark**. Start with the [executed walkthrough notebook](notebooks/spoiler_police.ipynb), the [five-minute TA script](WALKTHROUGH.md), and the [report outline](REPORT_OUTLINE.md). The movie-disjoint splits contain 40,004 training, 4,999 validation, and 4,997 test reviews. The primary experiment compares majority, TF-IDF, 100d GloVe, and one epoch of partial DistilBERT fine-tuning. The [held-out results and figures](results/final/) are the source for the main report.
+The proposed December 11 submission centers on the frozen **50,000-review benchmark**. The movie-disjoint splits contain 40,004 training, 4,999 validation, and 4,997 test reviews. We compare a majority baseline, TF-IDF, averaged 100d GloVe vectors, and one epoch of partial DistilBERT fine-tuning.
 
-Hou Wai Yip contributed a separate [supplemental Colab experiment](#supplemental-colab-experiment). The Colab artifacts support a separate benchmark with its own data split and model settings.
+## Start here
+
+| Task | Where to start |
+|---|---|
+| Walk through the primary results | [Executed notebook](notebooks/spoiler_police.ipynb) and [five-minute TA script](WALKTHROUGH.md) |
+| Find numbers and figures for the report | [Held-out results](results/final/) and [report outline](REPORT_OUTLINE.md) |
+| Trace a result to the code | [Primary pipeline map](#primary-pipeline) |
+| Train the supplemental experiment in Colab | [Hou Wai Yip’s standalone notebook](notebooks/spoiler_police_colab.ipynb) and [its run settings](#supplemental-colab-experiment) |
+
+## Primary pipeline
+
+| Stage | What the code does |
+|---|---|
+| Prepare the data | [`preprocess.py`](src/preprocess.py), [`model_text.py`](src/model_text.py), and [`split_data.py`](src/split_data.py) remove duplicates, make a shared 256-token review prefix, and save movie-disjoint splits. |
+| Train the models | [`traditional.py`](src/traditional.py) trains the majority, TF-IDF, and GloVe baselines. [`distilbert.py`](src/distilbert.py) trains the last transformer block and classification head. |
+| Evaluate and explain | [`final_eval.py`](src/final_eval.py) reloads the fitted models and scores held-out reviews with and without warning phrases. [`final_report.py`](src/final_report.py) turns saved predictions into metrics, plots, movie-bootstrap intervals, and an error worksheet. |
+
+The primary notebook displays these saved results in standard mode. Full local mode calls the evaluation and analysis modules with the original data and checkpoints. The supplemental Colab notebook has its own data preparation, training, and evaluation code inside the notebook. It runs independently of `src/` on a separate 8,000-review split.
 
 ## Phase 1 from a fresh checkout
 
