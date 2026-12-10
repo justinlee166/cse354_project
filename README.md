@@ -10,23 +10,10 @@ The proposed December 11 submission centers on the frozen **50,000-review benchm
 
 | Task | Where to start |
 |---|---|
-| Walk through the primary results | [Executed notebook](notebooks/spoiler_police.ipynb) and [five-minute TA walkthrough](#five-minute-ta-walkthrough) |
+| Walk through the primary results | [Executed notebook](notebooks/spoiler_police.ipynb) |
 | Find numbers and figures for the report | [Held-out results and figures](results/final/) |
 | Trace a result to the code | [Primary pipeline map](#primary-pipeline) |
 | Train the supplemental experiment in Colab | [Hou Wai Yip’s standalone notebook](notebooks/spoiler_police_colab.ipynb) and [its run settings](#supplemental-colab-experiment) |
-
-## Five-minute TA walkthrough
-
-Open the [primary notebook](notebooks/spoiler_police.ipynb) in standard mode. Run setup before showing the live demo.
-
-| Time | In the notebook |
-|---|---|
-| 0:00–0:35 | Ask how well the classifiers detect spoilers for movies excluded from training. |
-| 0:35–1:20 | Show the movie-disjoint split and the shared 256-token input limit. |
-| 1:20–2:15 | Explain the baseline and three learned models. Show how validation selected the scoring thresholds. |
-| 2:15–3:20 | Show the held-out F1 table and precision-recall curves. Explain the movie-level bootstrap comparison. |
-| 3:20–4:20 | Show the 62 affected reviews in the warning phrase ablation. Edit a review and run **Live demo on one review**. |
-| 4:20–5:00 | Explain how to reproduce the results and how truncation limits what the models can see. |
 
 ## Primary pipeline
 
